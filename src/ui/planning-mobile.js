@@ -174,6 +174,8 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  const ongoing=working.filter(x=>stateOf(x).key==='ongoing').length;
  const counts=summary([['Planifiés',working.length],[isToday?'En cours':'Créneaux',isToday?ongoing:working.reduce((n,x)=>n+x.row.shifts.length,0)],['Congés',rows.filter(x=>x.row.kind==='leave').length]]);
  const options=isToday?[['all','Tous'],['ongoing','En cours'],['upcoming','À venir'],['finished','Terminés']]:[['all','Tous'],['morning','Matin'],['afternoon','Après-midi']];
+ // Un filtre valide pour aujourd’hui peut ne plus exister sur un autre jour.
+ if(!options.some(([key])=>key===filter))filter='all';
  const visible=team.filter(x=>filter==='all'||['ongoing','upcoming','finished'].includes(filter)&&stateOf(x).key===filter||
   filter==='morning'&&x.row.shifts.some(s=>s.start<720)||
   filter==='afternoon'&&x.row.shifts.some(s=>s.end>720));
@@ -183,7 +185,7 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  let out=strip(data.dates,selected,today)+counts;
  if(mine.length)out+='<div class="n2pm-section-title">Mon planning</div>'+mine.map(x=>dayPerson(x.emp,x.row,stateOf(x),true)).join('');
  else out+='<div class="n2pm-empty n2pm-unlinked">Aucun collaborateur n’est associé à ton compte sur ce planning.</div>';
- out+='<div class="n2pm-section-title"><span>Équipe du jour</span><small>'+team.length+' en poste</small></div>'+
+ out+='<div class="n2pm-section-title"><span>Équipe du jour</span><small>'+team.length+' planifiés</small></div>'+
   pills(options,filter,'day')+'<div class="n2pm-day-list">'+
   (visible.length?visible.map(x=>dayPerson(x.emp,x.row,stateOf(x),false)).join(''):'<p class="n2pm-empty">Aucun créneau pour ce filtre.</p>')+'</div>';
  out+='<details class="n2pm-away"'+(awayExpanded?' open':'')+'><summary data-mobile-planning-away><span>Repos, congés et sans horaire</span><small>'+away.length+' personne'+(away.length>1?'s':'')+'</small><b>⌄</b></summary>'+
