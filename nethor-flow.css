@@ -630,3 +630,66 @@
     transform:none!important;
   }
 }
+
+/* V11 — navigation mobile : accès direct, hiérarchie et commandes persistantes. */
+@media(max-width:760px){
+ #app{--flow-dock-clearance:calc(84px + env(safe-area-inset-bottom,0px))}
+ #app .live-navigator{min-height:60px!important;padding:4px!important;border-radius:20px;bottom:calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 24px #172f5418!important}
+ #app .live-navigator button{min-height:52px!important;padding:4px 2px!important;gap:2px!important;border-radius:15px}
+ #app .live-navigator::before{top:4px;bottom:4px;border-radius:15px;transition:left 220ms ease,width 220ms ease}
+ #app .live-navigator .nav-icon-wrap{height:28px;width:32px}
+ #app .live-navigator .nav-label{font-size:11px!important}
+ #screen.flow-enter-forward,#screen.flow-enter-backward{animation-duration:180ms}
+ #app.personal-home-active .n2h-dashboard{gap:12px}
+ #app.personal-home-active .n2h-today{border-radius:22px;padding:17px 16px;gap:11px;background:linear-gradient(135deg,#102344,#214d87)}
+ #app.personal-home-active .n2h-today-hours{font-size:clamp(23px,6.6vw,34px);font-variant-numeric:tabular-nums}
+ #app.personal-home-active .n2h-today-open{min-height:44px;padding:0 12px;border:1px solid #ffffff45;border-radius:11px;background:#ffffff16;color:#fff;font-size:12px;font-weight:750;white-space:nowrap}
+ #app.personal-home-active .n2h-today-open span{font-size:19px;vertical-align:-1px;margin-left:4px}
+ #app.personal-home-active .n2h-today-open:focus-visible{outline-color:#fff}
+ #app.personal-home-active .n2h-kpi{padding:12px;border-radius:15px}
+ #app.personal-home-active .n2h-kpi-label{font-size:10px;color:#526984}
+ #app.personal-home-active .n2h-kpi small{font-size:12px;color:#526984}
+ #app.personal-home-active .n2h-week-link{min-height:44px;padding:0 10px;background:#edf4ff;border-radius:10px;font-size:12px}
+ #app.personal-home-active .n2h-day{appearance:none;border:0;border-top:1px solid #e8eef5;background:transparent;text-align:left;cursor:pointer;border-radius:0;min-height:46px}
+ #app.personal-home-active .n2h-day.today{background:#edf4ff;border-radius:10px;border-top-color:transparent}
+ #app.personal-home-active .n2h-day:active{background:#e2edff}
+ #app.personal-home-active .n2h-day-value{font-size:12px;line-height:1.35}
+ #app.personal-home-active .n2h-bottom-grid .n2h-card{border-radius:15px}
+ #app.personal-home-active .n2h-activity{background:transparent;box-shadow:none;border:0;padding:8px 4px}
+ #app.mobile-planning-active .n2pm{gap:10px}
+ #app.mobile-planning-active .n2pm-navigation{position:sticky;top:0;z-index:5;display:grid;gap:7px;min-width:0;background:#f5f7fc;padding:0 0 7px;border-bottom:1px solid #dfe7f1}
+ #app.mobile-planning-active .n2pm-toolbar.n2pm-toolbar-compact{padding:7px;gap:7px;border-radius:15px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-segmented{background:#eaf0f8}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-segmented button.selected{background:#fff;color:#1656b3}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager{grid-template-columns:38px minmax(0,1fr) 38px 38px;gap:4px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager:has(.n2pm-calendar-add){grid-template-columns:34px minmax(0,1fr) 34px 34px 34px;gap:4px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager>button{width:100%;height:44px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager strong{font-size:14px;line-height:1.3}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager small{font-size:11px}
+ #app.mobile-planning-active .n2pm-day{min-height:44px;border-radius:10px}
+ #app.mobile-planning-active .n2pm-week-card.is-me,#app.mobile-planning-active .n2pm-day-card.is-me{background:#f8fbff;border-color:#a6c4ee;box-shadow:inset 3px 0 #3975ce}
+ #app.mobile-planning-active .n2pm-week-card{padding:10px 8px}
+ #app.mobile-planning-active .n2pm-week-person{margin-bottom:8px}
+ #app.mobile-planning-active .n2pm-slot{min-height:56px}
+ #app.mobile-planning-active .n2pm-slot[data-color="g"] .n2pm-mini-shift[data-color="b"]{background:#dfebff;color:#1757ab}
+ #app.mobile-planning-active .n2pm-slot[data-color="b"] .n2pm-mini-shift[data-color="g"]{background:#dcf4e6;color:#176b40}
+ #app.mobile-planning-active .n2pm-history-link{min-height:44px;background:transparent;border-color:#dbe5f1;box-shadow:none}
+ #app.mobile-planning-active .n2pm-history-link small{white-space:normal;color:#526984;font-size:11px}
+ #app.mobile-planning-active .n2pm-section-title{font-size:14px;padding-top:5px}
+ #app.mobile-planning-active .n2pm-summary>div{padding:9px}
+ #app.mobile-content-scroll .n2settings-group,#app.mobile-sync-active .n2ms-publication,#app.mobile-sync-active .n2ms-checks{border-radius:17px;box-shadow:0 2px 10px #172f5408}
+}
+@media(max-width:760px) and (display-mode:standalone){
+ #app{--flow-dock-clearance:calc(78px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:760px) and (max-height:520px){
+ #app.mobile-planning-active .n2pm-navigation{position:static}
+}
+@media(max-width:350px){
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager:has(.n2pm-calendar-add){grid-template-columns:30px minmax(0,1fr) 30px 30px 30px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-pager strong{font-size:12px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){
+ #app .live-navigator::before{transition:none!important}
+ #screen.flow-enter-forward,#screen.flow-enter-backward{animation:none!important}
+}
