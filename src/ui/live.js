@@ -832,10 +832,10 @@ function mobileOverviewPage(){
         kind==='leave'?'Congé planifié':kind==='rest'?'Repos':
         kind==='unlinked'?'Compte non associé':ready?(snapshot.weeksError?'Planning indisponible':'Non publié'):'Chargement…';
       const duration=kind==='work'?hours(row.hours):'';
-      return '<div class="n2h-day n2h-day-'+escapeHtml(kind)+(now?' today':'')+'">'+
+      return '<button type="button" class="n2h-day n2h-day-'+escapeHtml(kind)+(now?' today':'')+'" data-home-planning-date="'+escapeHtml(row.date)+'" aria-label="'+escapeHtml(weekday+' : '+description+' — ouvrir le planning')+'">'+
         '<span class="n2h-day-date">'+escapeHtml(weekday)+'</span>'+
         '<strong class="n2h-day-value">'+escapeHtml(description)+'</strong>'+
-        '<span class="n2h-day-hours">'+escapeHtml(duration)+'</span></div>';
+        '<span class="n2h-day-hours">'+escapeHtml(duration)+'</span></button>';
     }).join('');
   const leave=data?.nextLeave||null;
   const leaveLabel=!loadedPlanning&&snapshot.weeksError&&snapshot.leaveError?'Données indisponibles':
@@ -874,14 +874,14 @@ function mobileOverviewPage(){
     '<section class="n2h-today" aria-label="Mes horaires aujourd’hui">'+
       '<div class="n2h-today-top"><span>MES HORAIRES AUJOURD’HUI</span><span class="n2h-today-tag">'+(todayWork?'AU PLANNING':ready?'INFORMATION':'CHARGEMENT')+'</span></div>'+
       '<strong class="n2h-today-hours">'+escapeHtml(todayHours)+'</strong>'+
-      '<div class="n2h-today-bottom"><span>'+escapeHtml(todayDuration?todayDuration+' prévues':dataCaption)+'</span><span>NETTO LE THOR</span></div>'+
+      '<div class="n2h-today-bottom"><span>'+escapeHtml(todayDuration?todayDuration+' prévues':dataCaption)+'</span><button type="button" class="n2h-today-open" data-home-planning-date="'+escapeHtml(today)+'">Voir la journée <span aria-hidden="true">›</span></button></div>'+
     '</section>'+
     '<div class="n2h-kpis">'+
       '<section class="n2h-kpi"><span class="n2h-kpi-label">7 PROCHAINS JOURS</span><strong>'+escapeHtml(summaryHours)+'</strong><small>Heures planifiées</small></section>'+
       '<section class="n2h-kpi"><span class="n2h-kpi-label">PROCHAINS HORAIRES</span><strong>'+escapeHtml(ready?nextWorkDate:'…')+'</strong><small>'+escapeHtml(ready?nextWorkHours:'Chargement…')+'</small></section>'+
     '</div>'+
     '<section class="n2h-card n2h-schedule" aria-label="Mes horaires">'+
-      '<div class="n2h-heading"><div>'+navIcon('planning')+'<h2>Ma semaine</h2></div><button type="button" class="n2h-week-link" data-page="planning">Voir le planning →</button></div>'+
+      '<div class="n2h-heading"><div>'+navIcon('planning')+'<h2>Mes 7 prochains jours</h2></div><button type="button" class="n2h-week-link" data-home-planning-week>Planning ›</button></div>'+
       '<div class="n2h-days">'+schedule+'</div>'+
     '</section>'+
     '<div class="n2h-bottom-grid">'+
@@ -1422,7 +1422,7 @@ function render(){
   paintPlanningNotifications();
   paintPersonalPlanningHistory();
 }
-function go(page){
+function go(page,requestedView=null){
   if(!(page in TITLES)||!canNavigate(page,state.profile,smallScreen()))return;
   const previousPage=state.page;
   state.page=page;state.notice='';state.error='';
@@ -1436,7 +1436,7 @@ function go(page){
   }
   if(page==='settings'&&previousPage!==page){state.settingsPanel='home';state.settingsFeedback='';}
   if(page==='planning'&&previousPage!==page){
-   state.view=state.planningPreference==='year'&&!annualAllowed()?'week':state.planningPreference;
+   state.view=requestedView||(state.planningPreference==='year'&&!annualAllowed()?'week':state.planningPreference);
    if(state.view==='year'){
     state.mobilePlanning.year=Number((state.day||dateInParis()).slice(0,4));
     state.mobilePlanning.annual={year:null,weeks:[],loading:false,loaded:false,error:''};
@@ -1453,8 +1453,8 @@ function go(page){
   if(page==='planning'&&state.view==='year'&&annualAllowed())void loadAnnualWeeks(true);
   if(page==='home'&&isMobileHome()&&!state.personal.loading&&(!state.personal.loadedAt||Date.now()-state.personal.loadedAt>120000||state.personal.today!==dateInParis()))void loadPersonalHome();
   const mobileScroller=ROOT.querySelector('#screen');
-  if(smallScreen()&&mobileScroller)mobileScroller.scrollTop=0;
-  window.scrollTo({top:0,behavior:'instant'});
+  if(smallScreen()&&mobileScroller&&page!==previousPage)mobileScroller.scrollTop=0;
+  if(!smallScreen()||page!==previousPage)window.scrollTo({top:0,behavior:'instant'});
 }
 async function loadHistory(){
   if(state.profile?.role!=='admin')return;
@@ -1830,6 +1830,18 @@ ROOT.addEventListener('click',async event=>{
   }
   const planningNotification=event.target.closest('[data-planning-notification-id]');
   if(planningNotification){await openPlanningNotification(planningNotification);return;}
+  const homeDate=event.target.closest('[data-home-planning-date],[data-home-planning-week]');
+  if(homeDate&&smallScreen()&&state.page==='home'&&canNavigate('planning',state.profile,true)){
+    if(weekLoadBusy)return;
+    const day=homeDate.dataset.homePlanningDate||dateInParis();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<MIN_PLANNING_DATE)return;
+    const week=mondayOf(day);
+    const changed=state.week!==week;
+    state.week=week;state.day=day;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;
+    go('planning',homeDate.hasAttribute('data-home-planning-week')?'week':'day');
+    if(changed||!state.weekData)await loadWeek();
+    return;
+  }
   const nav=event.target.closest('[data-page]');
   if(nav){go(nav.dataset.page);return;}
 
@@ -1849,15 +1861,17 @@ ROOT.addEventListener('click',async event=>{
     return;
   }
   const mobileDay=event.target.closest('[data-mobile-planning-day]');
-  if(mobileDay&&isMobileHome()){
-    state.day=mobileDay.dataset.mobilePlanningDay;render();return;
+  if(mobileDay&&smallScreen()&&state.page==='planning'){
+    state.day=mobileDay.dataset.mobilePlanningDay;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;render();return;
   }
   const mobileOpen=event.target.closest('[data-mobile-planning-open]');
-  if(mobileOpen&&isMobileHome()){
-    state.day=mobileOpen.dataset.mobilePlanningOpen;state.view='day';render();return;
+  if(mobileOpen&&smallScreen()&&state.page==='planning'){
+    state.day=mobileOpen.dataset.mobilePlanningOpen;state.view='day';state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;render();
+    const scroller=ROOT.querySelector('#screen');if(scroller)scroller.scrollTop=0;
+    return;
   }
   const mobileFilter=event.target.closest('[data-mobile-planning-filter]');
-  if(mobileFilter&&isMobileHome()&&mobileFilter.dataset.filterMode==='day'){
+  if(mobileFilter&&smallScreen()&&state.page==='planning'&&mobileFilter.dataset.filterMode==='day'){
     state.mobilePlanning.dayFilter=mobileFilter.dataset.mobilePlanningFilter;
     const y=ROOT.querySelector('#screen')?.scrollTop||0;
     render();
@@ -1865,7 +1879,7 @@ ROOT.addEventListener('click',async event=>{
     return;
   }
   const mobileAway=event.target.closest('[data-mobile-planning-away]');
-  if(mobileAway&&isMobileHome()){
+  if(mobileAway&&smallScreen()&&state.page==='planning'){
     event.preventDefault();
     state.mobilePlanning.awayExpanded=!state.mobilePlanning.awayExpanded;
     const y=ROOT.querySelector('#screen')?.scrollTop||0;
@@ -2050,19 +2064,30 @@ ROOT.addEventListener('click',async event=>{
    }
    else if(action==='today'){
     if(weekLoadBusy)return;
-    const today=dateInParis();state.week=mondayOf(today);state.day=today;state.mobilePlanning.dayFilter='all';await loadWeek();
+    const today=dateInParis(),week=mondayOf(today),same=state.week===week;
+    state.week=week;state.day=today;state.mobilePlanning.dayFilter='all';
+    if(smallScreen()&&same&&state.weekData){render();return;}
+    await loadWeek();
   }
   else if(action==='prev'||action==='next'){
     if(weekLoadBusy)return;
+    if(smallScreen()&&state.page==='planning'&&state.view==='day'){
+      const target=plusDays(state.day,action==='prev'?-1:1),week=mondayOf(target);
+      if(week<MIN_PLANNING_DATE)return;
+      const changed=week!==state.week;
+      state.day=target;state.week=week;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;
+      if(changed||!state.weekData)await loadWeek();else render();
+      return;
+    }
     const dayIndex=datesFor(state.week).indexOf(state.day);
     const targetWeek=plusDays(state.week,action==='prev'?-7:7);
     if(targetWeek<MIN_PLANNING_DATE)return;
     state.week=targetWeek;
-    state.day=isMobileHome()&&dayIndex>=0?plusDays(state.week,dayIndex):state.week;
+    state.day=smallScreen()&&dayIndex>=0?plusDays(state.week,dayIndex):state.week;
     await loadWeek();
   }
   else if(action==='refresh'){if(!weekLoadBusy)await loadWeek();}
-  else if(action==='week-view'||action==='day-view'){state.view=action==='week-view'?'week':'day';render();}
+  else if(action==='week-view'||action==='day-view'){state.view=action==='week-view'?'week':'day';render();if(smallScreen()){const scroller=ROOT.querySelector('#screen');if(scroller)scroller.scrollTop=0;}}
   else if(action==='clear-import'){state.importFile=null;state.importModel=null;state.importAnalysis=null;state.importExisting=null;state.importError='';render();}
   else if(action==='publish')await publish();
   else if(action==='history-filter-reset'&&state.page==='history'){
