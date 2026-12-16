@@ -16,8 +16,8 @@ function parisClock(now){
 // Aucune correspondance approximative : seuls les alias affectés sont reconnus.
 export function employeeIndices(model,profile){
  if(!profile||!Array.isArray(model?.employees))return [];
- const names=[profile.planning_name,...(Array.isArray(profile.planning_aliases)?profile.planning_aliases:[]),profile.display_name]
-   .map(norm).filter(Boolean);
+ const names=[profile.planning_name,...(Array.isArray(profile.planning_aliases)?profile.planning_aliases:[])].map(norm).filter(Boolean);
+ if(!names.length&&norm(profile.display_name))names.push(norm(profile.display_name));
  const aliases=new Set(names);
  if(!aliases.size)return [];
  return model.employees.map((e,i)=>aliases.has(norm(e?.name))?i:-1).filter(i=>i>=0);
@@ -161,11 +161,27 @@ function effectiveState(row,selected,today,clock){
 function badge(state){
  return '<span class="n2pm-badge" data-state="'+safe(state.key)+'">'+safe(state.label)+'</span>';
 }
-function dayPerson(emp,row,state,personal){
+// Intersections strictes, réunies même si la couleur ou l’alias change.
+export function sharedRanges(mine,other){
+ const pieces=[];
+ for(const a of mine)for(const b of other){
+   const start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);
+   if(start<end)pieces.push({start,end});
+ }
+ const merged=[];
+ for(const part of pieces.sort((a,b)=>a.start-b.start)){
+   const last=merged.at(-1);
+   if(last&&part.start<=last.end)last.end=Math.max(last.end,part.end);
+   else merged.push(part);
+ }
+ return merged;
+}
+function dayPerson(emp,row,state,personal,common=[]){
  return '<article class="n2pm-day-card'+(personal?' is-me':'')+'">'+
   '<header class="n2pm-day-person"><div class="n2pm-identity">'+person(emp)+'</div>'+badge(state)+'</header>'+
   (row.shifts.length?'<div class="n2pm-shift-list">'+colorShifts(row.shifts)+'</div>':
    '<div class="n2pm-day-off" data-state="'+safe(row.kind)+'">'+safe(statusLabel(row.kind))+'</div>')+
+  (common.length?'<div class="n2pm-common">En commun · '+common.map(r=>minute(r.start)+'–'+minute(r.end)).join(' · ')+'</div>':'')+
   '</article>';
 }
 function dayView(data,selected,today,clock,filter,awayExpanded){
@@ -179,9 +195,14 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  const ongoing=working.filter(x=>stateOf(x).key==='ongoing').length;
  const counts=summary([['Planifiés',working.length],[isToday?'En cours':'Créneaux',isToday?ongoing:working.reduce((n,x)=>n+x.row.shifts.length,0)],['Congés',rows.filter(x=>x.row.kind==='leave').length]]);
  const options=isToday?[['all','Tous'],['ongoing','En cours'],['upcoming','À venir'],['finished','Terminés']]:[['all','Tous'],['morning','Matin'],['afternoon','Après-midi']];
+ const personal=mine.flatMap(x=>x.row.shifts);
+ if(personal.length){
+   for(const x of team)x.common=sharedRanges(personal,x.row.shifts);
+   options.splice(1,0,['shared','Avec moi ('+team.filter(x=>x.common.length).length+')']);
+ }
  // Un filtre valide pour aujourd’hui peut ne plus exister sur un autre jour.
  if(!options.some(([key])=>key===filter))filter='all';
- const visible=team.filter(x=>filter==='all'||['ongoing','upcoming','finished'].includes(filter)&&stateOf(x).key===filter||
+ const visible=team.filter(x=>filter==='all'||(filter==='shared'&&x.common?.length)||['ongoing','upcoming','finished'].includes(filter)&&stateOf(x).key===filter||
   filter==='morning'&&x.row.shifts.some(s=>s.start<720)||
   filter==='afternoon'&&x.row.shifts.some(s=>s.end>720));
  const rank={ongoing:0,upcoming:1,planned:1,finished:2};
@@ -192,7 +213,7 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  else out+='<div class="n2pm-empty n2pm-unlinked">Aucun collaborateur n’est associé à ton compte sur ce planning.</div>';
  out+='<div class="n2pm-section-title"><span>Équipe du jour</span><small>'+team.length+' planifiés</small></div>'+
   pills(options,filter,'day')+'<div class="n2pm-day-list">'+
-  (visible.length?visible.map(x=>dayPerson(x.emp,x.row,stateOf(x),false)).join(''):'<p class="n2pm-empty">Aucun créneau pour ce filtre.</p>')+'</div>';
+  (visible.length?visible.map(x=>dayPerson(x.emp,x.row,stateOf(x),false,filter==='shared'?x.common:[])).join(''):'<p class="n2pm-empty">Aucun créneau pour ce filtre.</p>')+'</div>';
  out+='<details class="n2pm-away"'+(awayExpanded?' open':'')+'><summary data-mobile-planning-away><span>Repos, congés et sans horaire</span><small>'+away.length+' personne'+(away.length>1?'s':'')+'</small><b>⌄</b></summary>'+
   '<div class="n2pm-away-list">'+(away.length?away.map(x=>'<div class="n2pm-away-person"><div class="n2pm-identity">'+person(x.emp)+'</div><span data-state="'+safe(x.row.kind)+'">'+safe(statusLabel(x.row.kind))+'</span></div>').join(''):'<p>Aucun collaborateur dans cette catégorie.</p>')+'</div></details>';
  if(isToday)out+='<p class="n2pm-footnote">Les statuts reflètent les horaires prévus, pas une présence confirmée.</p>';

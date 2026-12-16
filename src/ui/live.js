@@ -13,7 +13,7 @@ import {installMobileZoomLock} from './mobile-zoom.js';
 import {getPlanningWeek,getImportHistory,publishPlanningWeek,verifyPublishedWeek,getPublishedWeeksForYear,saveAdminPlanningWeek,setAdminPlanningWeekLock,MIN_PLANNING_DATE,MIN_PLANNING_YEAR} from '../data/planning-repository.js';
 import {analyzeEmployeeDay,compareContractHours} from '../domain/planning-core.js';
 import {normalizeName} from '../domain/employee-linker.js';
-import {dateInParis,moveDate,mondayFor,personalOverview} from '../domain/personal-overview.js';
+import {dateInParis,moveDate,mondayFor,personalOverview,plannedActivity} from '../domain/personal-overview.js';
 import {renderMobilePlanning} from './planning-mobile.js';
 import {readCalendarSubscription} from '../data/calendar-subscription.js';
 import {renderPlanningYear} from './planning-year.js';
@@ -817,6 +817,30 @@ function mobileOverviewDate(date,weekday=true){
 function mobileOverviewHours(ranges){
   return ranges.map(r=>hhmm(r.start)+'–'+hhmm(r.end)).join(' · ');
 }
+function activityMarkup(row){
+  const progress=plannedActivity(row);
+  if(!progress)return '';
+  const {phase,minutes,elapsed,total}=progress;
+  const h=Math.floor(minutes/60),m=minutes%60;
+  const wait=[h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ');
+  const message={before:'Début prévu dans '+wait,break:'Reprise prévue dans '+wait,
+    during:(row.ranges.length>1?'Fin du créneau prévue dans ':'Fin prévue dans ')+wait,
+    done:'Horaires prévus terminés'}[phase];
+  return '<span>'+escapeHtml(message)+'</span>'+
+    (elapsed&&elapsed<total?'<progress aria-label="Temps planifié écoulé, hors coupures" max="'+total+'" value="'+elapsed+'"></progress>':'');
+}
+function refreshHomeClock(){
+  if(!smallScreen()||!state.user||state.page!=='home'||document.hidden||state.personal.loading)return;
+  const el=ROOT.querySelector('.n2h-clock');
+  if(!el)return;
+  const today=dateInParis();
+  if(state.personal.today!==today){void loadPersonalHome();return;}
+  const row=personalOverview(state.personal.weeks,state.profile,[],today,{calendarDays:1,lookaheadDays:0}).days[0];
+  const html=activityMarkup(row);
+  if(el.innerHTML!==html)el.innerHTML=html;
+}
+setInterval(refreshHomeClock,15000);
+document.addEventListener('visibilitychange',refreshHomeClock);
 function mobileOverviewPage(){
   const today=dateInParis(), name=String(state.profile?.display_name||'').split(' ')[0];
   const snapshot=state.personal, ready=!!snapshot.loadedAt&&!snapshot.loading;
@@ -856,15 +880,17 @@ function mobileOverviewPage(){
   const todayRow=days.find(row=>row.date===today);
   const todayWork=ready&&todayRow?.kind==='work';
   const todayHours=todayWork?mobileOverviewHours(todayRow.ranges):
-    !ready?'Chargement…':todayRow?.kind==='leave'?'En congé':todayRow?.kind==='rest'?'Repos':
+    !ready?'Chargement…':smallScreen()&&todayRow?.kind==='unlinked'?'Compte non associé':todayRow?.kind==='leave'?'En congé':todayRow?.kind==='rest'?'Repos':
     snapshot.weeksError?'Planning indisponible':'Aucun horaire publié';
   const todayDuration=todayWork?hours(todayRow.hours):'';
-  const nextWork=days.find(row=>row.kind==='work'&&row.date>today);
+  const nextWork=smallScreen()?data?.nextWork:days.find(row=>row.kind==='work'&&row.date>today);
   const nextWorkDate=nextWork?mobileOverviewDate(nextWork.date,false):'Non déterminé';
   const nextWorkHours=nextWork?mobileOverviewHours(nextWork.ranges):'Selon les plannings publiés';
   const knownDays=days.filter(row=>row.kind==='work');
   const totalHours=knownDays.reduce((sum,row)=>sum+(Number(row.hours)||0),0);
-  const summaryHours=!ready?'…':snapshot.weeksError?'—':hours(totalHours);
+  const covered=days.filter(row=>['work','rest','leave'].includes(row.kind)).length;
+  const summaryHours=!ready?'…':snapshot.weeksError||(smallScreen()&&!covered)?'—':hours(totalHours);
+  const summaryCaption=smallScreen()&&ready&&covered<7?(covered?'Total partiel · '+covered+'/7 jours':'Horaires indisponibles'):'Heures planifiées';
   const dataCaption=linked?'Selon les plannings accessibles':'Compte non associé au planning';
   const homeFreshAt=Math.max(Number(state.planningLoadedAt)||0,Number(state.personal.loadedAt)||0);
   const homeFreshness=homeFreshAt?'Vérifié à '+new Date(homeFreshAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Planning non vérifié';
@@ -874,11 +900,12 @@ function mobileOverviewPage(){
     '<section class="n2h-today" aria-label="Mes horaires aujourd’hui">'+
       '<div class="n2h-today-top"><span>MES HORAIRES AUJOURD’HUI</span><span class="n2h-today-tag">'+(todayWork?'AU PLANNING':ready?'INFORMATION':'CHARGEMENT')+'</span></div>'+
       '<strong class="n2h-today-hours">'+escapeHtml(todayHours)+'</strong>'+
+      (smallScreen()?'<div class="n2h-clock">'+activityMarkup(todayRow)+'</div>':'')+
       '<div class="n2h-today-bottom"><span>'+escapeHtml(todayDuration?todayDuration+' prévues':dataCaption)+'</span><button type="button" class="n2h-today-open" data-home-planning-date="'+escapeHtml(today)+'">Voir la journée <span aria-hidden="true">›</span></button></div>'+
     '</section>'+
     '<div class="n2h-kpis">'+
-      '<section class="n2h-kpi"><span class="n2h-kpi-label">7 PROCHAINS JOURS</span><strong>'+escapeHtml(summaryHours)+'</strong><small>Heures planifiées</small></section>'+
-      '<section class="n2h-kpi"><span class="n2h-kpi-label">PROCHAINS HORAIRES</span><strong>'+escapeHtml(ready?nextWorkDate:'…')+'</strong><small>'+escapeHtml(ready?nextWorkHours:'Chargement…')+'</small></section>'+
+      '<section class="n2h-kpi"><span class="n2h-kpi-label">7 PROCHAINS JOURS</span><strong>'+escapeHtml(summaryHours)+'</strong><small>'+escapeHtml(summaryCaption)+'</small></section>'+
+      '<section class="n2h-kpi"><span class="n2h-kpi-label">'+(smallScreen()?'PROCHAIN JOUR PLANIFIÉ':'PROCHAINS HORAIRES')+'</span><strong>'+escapeHtml(ready?nextWorkDate:'…')+'</strong><small>'+escapeHtml(ready?nextWorkHours:'Chargement…')+'</small></section>'+
     '</div>'+
     '<section class="n2h-card n2h-schedule" aria-label="Mes horaires">'+
       '<div class="n2h-heading"><div>'+navIcon('planning')+'<h2>Mes 7 prochains jours</h2></div><button type="button" class="n2h-week-link" data-home-planning-week>Planning ›</button></div>'+

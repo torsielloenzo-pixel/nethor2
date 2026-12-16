@@ -757,3 +757,14 @@
  #app.personal-home-active .n2h-day{padding-inline:3px}
  #app .live-navigator.nav-count-4 button .nav-label{font-size:10px!important}
 }
+
+@media(max-width:760px){
+ #app .n2h-clock:not([hidden]):not(:empty){display:grid;gap:8px;font-size:13px;font-weight:550;color:white}
+ #app .n2h-clock:empty,#app .n2h-clock[hidden]{display:none}
+ #app .n2h-clock progress{appearance:none;display:block;width:100%;height:5px;border:0;border-radius:4px;overflow:hidden;background:#ffffff42;color:white}
+ #app .n2h-clock progress::-webkit-progress-bar{background:transparent}
+ #app .n2h-clock progress::-webkit-progress-value{background:white;border-radius:4px}
+ #app .n2h-clock progress::-moz-progress-bar{background:white}
+ #app .n2pm-common{padding:9px 11px;background:#e8f1ff;color:#154691;line-height:1.45;font-size:13px;font-weight:650;border-radius:12px;font-variant-numeric:tabular-nums}
+ #app.mobile-planning-active .n2pm-filters:has([data-mobile-planning-filter="shared"]){flex-wrap:wrap;gap:5px}
+}

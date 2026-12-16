@@ -50,6 +50,8 @@ function enhanceHome(screen){
    tag.textContent=today?'Mes horaires':'Dans '+index+(index===1?' jour':' jours');
    value.textContent=today?original[0]:row.querySelector('.n2h-day-value').textContent;
    detail.textContent=today?original[1]:duration?duration+' prévues':'';
+   const clock=hero.querySelector('.n2h-clock');
+   if(clock)clock.hidden=!today;
    open.dataset.homePlanningDate=date;
    hero.setAttribute('aria-label','Mes horaires · '+label.textContent);
    Array.from(dates.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));

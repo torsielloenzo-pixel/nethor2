@@ -106,10 +106,30 @@ export function personalOverview(weeks,profile,absences,today,{calendarDays=7,lo
   const total=current.reduce((sum,day)=>sum+day.hours,0);
   return {
     days:current,
+    nextWork:future.find(d=>d.kind==='work')||null,
     hours:Math.round(total*100)/100,
     nextRest:future.find(d=>d.kind==='rest')?.date||null,
     nextLeave:nextLeave(remaining,absences,today),
     linked:current.some(d=>!['unlinked','unknown'].includes(d.kind))||future.some(d=>!['unlinked','unknown'].includes(d.kind)),
     hasPublishedDays:remaining.some(d=>d.kind!=='unknown'),
   };
+}
+
+// Temps théorique du planning, sans déduire une présence ou un pointage.
+export function plannedActivity(day,instant=new Date()){
+ if(day?.kind!=='work'||!day.ranges?.length||day.date!==dateInParis(instant))return null;
+ const parts=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).formatToParts(instant);
+ const get=k=>Number(parts.find(p=>p.type===k).value);
+ const now=get('hour')*60+get('minute');
+ let total=0,elapsed=0,previous=-1;
+ for(const {start,end} of day.ranges){
+   if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||start<previous||end<=start||end>1440)return null;
+   previous=end;
+   total+=end-start;
+   elapsed+=Math.max(0,Math.min(end,now)-start);
+ }
+ const next=day.ranges.find(r=>r.end>now);
+ const phase=!next?'done':now>=next.start?'during':elapsed?'break':'before';
+ const minutes=!next?0:(next.start>now?next.start:next.end)-now;
+ return {phase,minutes,elapsed,total};
 }
