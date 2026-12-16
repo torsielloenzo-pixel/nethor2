@@ -693,3 +693,67 @@
  #app .live-navigator::before{transition:none!important}
  #screen.flow-enter-forward,#screen.flow-enter-backward{animation:none!important}
 }
+
+/* NETHOR mobile — espace personnel */
+@media(max-width:760px){
+ #app{--ink:#112345;--ocean:#1557d5;--mist:#f1f5fc;--lift:0 4px 18px #1235660a}
+ #app :is(#screen,.live-navigator,.topbar),#app #screen :is(button,input,select){font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ #app.mobile-content-scroll #screen,#app.personal-home-active #screen,#app.mobile-planning-active #screen{background:var(--mist)}
+ #app.personal-home-active .n2h-greeting .n2h-overline{display:none}
+ #app.personal-home-active .n2h-greeting h1{font-size:clamp(23px,6.6vw,32px);letter-spacing:-.04em;color:var(--ink);font-weight:750}
+ #app.personal-home-active .n2h-greeting p{font-size:14px;color:#516684;margin-top:4px}
+ #app .flow-profile{width:46px;height:46px;border-radius:50%;border:1px solid #d5e1f6;display:grid;place-items:center;background:white;color:var(--ocean);box-shadow:var(--lift)}
+ #app.personal-home-active .n2h-today{background:radial-gradient(ellipse at 114% -25%,#78cdff 0%,#378cff66 43%,transparent 44%),linear-gradient(125deg,#0e327d,#175ad9 70%,#2077ef);border:0;border-radius:26px;box-shadow:0 9px 22px #134ea322;padding:17px;gap:9px;grid-template-columns:minmax(0,1fr)}
+ #app .n2h-dashboard .n2h-today-top{color:white;letter-spacing:0;font-size:15px;text-transform:capitalize}
+ #app .n2h-dashboard .n2h-today-tag{font-size:11px;text-transform:none;letter-spacing:0;background:#0d378066}
+ #app.personal-home-active .n2h-today-hours{font-size:clamp(25px,7.8vw,40px);font-weight:700;letter-spacing:-.04em;color:white}
+ #app.personal-home-active .n2h-today-bottom{font-size:12px;color:#eff6ff}
+ #app.personal-home-active .n2h-today-open{background:white;color:#1146a3;border:0;border-radius:24px;padding:0 14px}
+ #app .flow-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;border-top:1px solid #ffffff36;padding-top:12px;margin-top:4px}
+ #app .flow-dates button{display:grid;justify-items:center;align-content:center;gap:4px;background:transparent;color:#e3efff;font-size:11px;text-transform:capitalize;border:0;border-radius:15px;min-width:0;height:55px;padding:0}
+ #app .flow-dates b{font-size:16px;font-weight:650;color:white}
+ #app .flow-dates button[aria-pressed=true]{background:white;color:#1046ac}
+ #app .flow-dates button[aria-pressed=true] b{color:inherit}
+ #app .flow-dates button:focus-visible{outline:2px solid white;outline-offset:1px}
+ #app.personal-home-active :is(.n2h-kpi,.n2h-card),#app.mobile-planning-active :is(.n2pm-week-card,.n2pm-day-card,.n2py-month),#app #screen :is(.n2settings-group,.n2settings-detail-card,.n2ms-publication,.n2ms-checks){background:white;border:1px solid #e3eaf5;border-radius:20px;box-shadow:var(--lift)}
+ #app.personal-home-active .n2h-kpi strong{color:var(--ink);letter-spacing:-.03em}
+ #app.personal-home-active .n2h-kpi:nth-child(2){background:#e1edff;border-color:#d5e6ff}
+ #app.personal-home-active .n2h-kpi:nth-child(2) strong{color:#1048ac}
+ #app.personal-home-active .n2h-day{width:100%;min-height:51px;grid-template-columns:25% minmax(0,1fr) auto;gap:6px}
+ #app.personal-home-active .n2h-day-date{font-size:12px}
+ #app.personal-home-active .n2h-day-value{font-size:13px;font-weight:650}
+ #app.personal-home-active .n2h-day-rest .n2h-day-value{color:#506481}
+ #app.personal-home-active .n2h-day-leave .n2h-day-value{color:#785207}
+ #app.mobile-planning-active .n2pm-navigation{background:var(--mist);border:0}
+ #app.mobile-planning-active .n2pm-toolbar.n2pm-toolbar-compact{border:0;border-radius:20px;padding:9px;box-shadow:var(--lift)}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-segmented{border-radius:15px;padding:4px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-segmented button{min-height:40px;border-radius:12px;font-size:13px}
+ #app.mobile-planning-active .n2pm-toolbar-compact .n2pm-segmented button.selected,#app.mobile-planning-active .n2pm-day.selected{background:var(--ocean);color:white;box-shadow:0 3px 8px #12469624}
+ #app.mobile-planning-active .n2pm-day.selected *{color:white}
+ #app.mobile-planning-active .n2pm-day{border-radius:15px;min-height:51px}
+ #app.mobile-planning-active .n2pm-week-card{padding:12px 7px}
+ #app.mobile-planning-active :is(.n2pm-week-card,.n2pm-day-card).is-me{border-color:#a6c7ff;background:#fafdff;box-shadow:inset 4px 0 var(--ocean)}
+ #app.mobile-planning-active .n2pm-slot{border-radius:11px}
+ #app #screen .n2settings-group-title{color:var(--ink);font-size:16px;letter-spacing:-.02em}
+ #app #screen .n2settings-entry-icon{background:#eaf2ff;color:var(--ocean);border-radius:13px}
+ #app #screen .n2settings-link{min-height:60px}
+ #app .live-navigator{background:#fff!important;border:1px solid #dfe8f6!important;border-radius:32px!important;box-shadow:0 8px 26px #0e326a22!important}
+ #app .live-navigator::before{background:#1557d5!important;border-radius:28px!important}
+ #app .live-navigator:not(:has(button.active))::before{opacity:0}
+ #app .live-navigator button,#app .live-navigator button .nav-icon-wrap{background:transparent!important;color:#4a6080!important}
+ #app .live-navigator button.active,#app .live-navigator button.active :is(.nav-label,.nav-icon-wrap,.nav-icon){background:transparent!important;color:white!important}
+ #app .live-navigator button.active .nav-icon{fill:#ffffff29;stroke-width:2}
+ #app .live-navigator button .nav-icon{width:23px;height:23px}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ #app :is(.flow-dates button,.flow-profile,.n2h-day,.n2pm-day,.n2pm-segmented button){transition:transform .16s ease,background-color .18s ease}
+ #app :is(.flow-dates button,.flow-profile,.n2h-day,.n2pm-day):active{transform:scale(.96)}
+ #app .n2h-today.flow-loading,#app .n2pm-syncing{animation:flow-pulse 1.4s ease-in-out infinite alternate}
+ @keyframes flow-pulse{to{opacity:.68}}
+}
+@media(max-width:355px){
+ #app.personal-home-active .n2h-today{padding:13px}
+ #app.personal-home-active .n2h-today-bottom{flex-wrap:wrap}
+ #app.personal-home-active .n2h-day{padding-inline:3px}
+ #app .live-navigator.nav-count-4 button .nav-label{font-size:10px!important}
+}
