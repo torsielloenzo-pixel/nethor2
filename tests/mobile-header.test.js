@@ -8,13 +8,13 @@ const css=read('mobile.css');
 const index=read('index.html');
 const shell=js.slice(js.indexOf('function renderShell(){'),js.indexOf('async function signOut(){'));
 
-test('entête mobile : menu ≡ puis logo officiel puis NETHOR et page',()=>{
+test('entête mobile : menu SVG puis logo officiel puis NETHOR et page',()=>{
   const menu=shell.indexOf('id="mobileMenu"');
   const logo=shell.indexOf('class="nethor-header-logo" src="./assets/icon.svg"');
   const title=shell.indexOf('class="nethor-mobile-titles"');
   assert.ok(menu>0&&logo>menu&&title>logo);
   assert.match(shell,/aria-controls="sidebar" aria-expanded="false"/);
-  assert.match(shell,/<span aria-hidden="true">≡<\/span>/);
+  assert.match(shell,/id="mobileMenu"[^>]*><svg aria-hidden="true"[^>]*><path d="M3 6h18M3 12h13M3 18h18"/);
   assert.match(shell,/<strong>NETHOR<\/strong><span id="mobileCurrentPage">Accueil<\/span>/);
 });
 
@@ -44,10 +44,17 @@ test('PWA iOS : fond continu dans la zone de statut et cache renouvelé',()=>{
   assert.match(read('sw.js'),/mobile\.css/);
 });
 
-test('la touche sur le symbole ≡ ouvre réellement le tiroir mobile, sans collision',()=>{
+test('la touche sur le symbole SVG ouvre réellement le tiroir mobile, sans collision',()=>{
   assert.match(js,/const menuButton=event\.target\.closest\('#mobileMenu'\)/);
-  assert.match(js,/menuButton\.setAttribute\('aria-expanded',String\(shown\)\)/);
-  assert.match(js,/event\.target\.closest\('#sidebarBackdrop'\)/);
+  assert.match(js,/menuButton\.setAttribute\('aria-expanded','true'\)/);
+  assert.match(js,/event\.target\.closest\('#sidebarBackdrop,.drawer-close'\)/);
+  assert.match(shell,/class="drawer-close" aria-label="Fermer la navigation"/);
+  assert.match(js,/drawer\.querySelector\('\.drawer-close'\)\.focus/);
+  assert.match(js,/querySelector\('#mobileMenu'\)\?\.focus/);
+  assert.match(js,/setAttribute\('aria-expanded','false'\)/);
+  assert.match(js,/drawer\.classList\.add\('open'\)/);
+  assert.match(js,/el=>el\.inert=true/);
+  assert.match(js,/el=>el\.inert=false/);
   assert.match(css,/#app\.menu-open \.app\{overflow:visible!important\}/);
   assert.match(css,/#app\.menu-open #sidebar\{position:fixed;z-index:1001/);
   assert.match(css,/#app\.menu-open \.mobile-drawer-backdrop\{position:fixed;inset:0;z-index:1000/);

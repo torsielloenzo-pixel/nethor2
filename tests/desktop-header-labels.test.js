@@ -22,7 +22,7 @@ test('sidebar desktop : logo, NETHOR et sous-titre Planning',()=>{
  assert.match(css,/#app \.topbar \.nethor-desktop-name/);
 });
 test('mobile et PWA mobile : conserver ses propres libellés',()=>{
- assert.match(shell,/class="nethor-sidebar-mobile"><strong>NETHOR<span class="brand-number">2<\/span><\/strong><small>PLANNING · LE THOR<\/small><\/span>/);
+ assert.match(shell,/class="nethor-sidebar-mobile"><strong>NETHOR<\/strong><small>Netto Le Thor<\/small><\/span>/);
  assert.match(shell,/<div class="nethor-mobile-titles"><strong>NETHOR<\/strong><span id="mobileCurrentPage">Accueil<\/span>/);
  assert.match(css,/@media\(max-width:760px\)\{\s*\.nethor-sidebar-desktop\{display:none\}/);
 });
