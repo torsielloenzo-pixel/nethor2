@@ -1453,7 +1453,7 @@ function go(page,requestedView=null){
   if(page==='planning'&&state.view==='year'&&annualAllowed())void loadAnnualWeeks(true);
   if(page==='home'&&isMobileHome()&&!state.personal.loading&&(!state.personal.loadedAt||Date.now()-state.personal.loadedAt>120000||state.personal.today!==dateInParis()))void loadPersonalHome();
   const mobileScroller=ROOT.querySelector('#screen');
-  if(smallScreen()&&mobileScroller&&page!==previousPage)mobileScroller.scrollTop=0;
+  if(page!==previousPage){if(smallScreen()&&mobileScroller)mobileScroller.scrollTop=0;}
   if(!smallScreen()||page!==previousPage)window.scrollTo({top:0,behavior:'instant'});
 }
 async function loadHistory(){
@@ -1837,6 +1837,7 @@ ROOT.addEventListener('click',async event=>{
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<MIN_PLANNING_DATE)return;
     const week=mondayOf(day);
     const changed=state.week!==week;
+    if(changed)state.weekData=null;
     state.week=week;state.day=day;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;
     go('planning',homeDate.hasAttribute('data-home-planning-week')?'week':'day');
     if(changed||!state.weekData)await loadWeek();
@@ -2075,6 +2076,7 @@ ROOT.addEventListener('click',async event=>{
       const target=plusDays(state.day,action==='prev'?-1:1),week=mondayOf(target);
       if(week<MIN_PLANNING_DATE)return;
       const changed=week!==state.week;
+      if(changed)state.weekData=null;
       state.day=target;state.week=week;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;
       if(changed||!state.weekData)await loadWeek();else render();
       return;
