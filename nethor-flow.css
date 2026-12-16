@@ -768,3 +768,50 @@
  #app .n2pm-common{padding:9px 11px;background:#e8f1ff;color:#154691;line-height:1.45;font-size:13px;font-weight:650;border-radius:12px;font-variant-numeric:tabular-nums}
  #app.mobile-planning-active .n2pm-filters:has([data-mobile-planning-filter="shared"]){flex-wrap:wrap;gap:5px}
 }
+
+/* Navigation principale mobile */
+#sidebar .drawer-close,#sidebar .drawer-account{display:none}
+@media(max-width:760px){
+ #app .topbar{background:linear-gradient(112deg,#101f3e 0%,#133777 65%,#154aa6);height:60px;min-height:60px;gap:8px;box-shadow:0 3px 14px #0f336514;border:0}
+ #app .topbar .top-left{gap:10px}
+ #app .topbar :is(#mobileMenu,#planningNotificationButton){flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff26;background:#ffffff13;color:white;touch-action:manipulation}
+ #app .topbar :is(#mobileMenu,#planningNotificationButton):is(:active,[aria-expanded=true]){background:#ffffff33}
+ #app .topbar .nethor-header-logo{width:36px;height:36px;flex-basis:36px;border-radius:11px}
+ #app .topbar .nethor-mobile-titles{gap:2px}
+ #app .topbar .nethor-mobile-titles strong{font-size:15px;letter-spacing:1.55px;font-weight:800}
+ #app .topbar #mobileCurrentPage{color:#d8e6ff;font-size:13px;font-weight:550;letter-spacing:0}
+ #app .topbar .n2notif-badge{top:-2px;right:-2px;border-color:#164696;background:#ce284b}
+ #app.menu-open #sidebarBackdrop{background:#07183673;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);touch-action:none}
+ #app.menu-open #sidebar{
+   width:min(340px,88vw);height:100dvh;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+   padding:calc(16px + env(safe-area-inset-top,0px)) 15px calc(12px + env(safe-area-inset-bottom,0px)) max(15px,env(safe-area-inset-left,0px));
+   background:#fff;color:#112345;border-radius:0 26px 26px 0;box-shadow:12px 0 48px #071a4033;
+   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+ }
+ #app.menu-open #sidebar .brand{gap:11px;padding:0 2px 18px;border-bottom:1px solid #e6edf7;margin-bottom:16px;color:#102448}
+ #sidebar .nethor-sidebar-mobile strong{font-size:17px;letter-spacing:1.6px}
+ #sidebar .nethor-sidebar-mobile small{font-size:12px;letter-spacing:0;color:#526784}
+ #sidebar .drawer-close{margin-left:auto;display:grid;place-items:center;flex:none;width:44px;height:44px;border:0;border-radius:50%;color:#243d66;background:#eff4fc}
+ #sidebar .nav-caption,#sidebar .side-info{display:none}
+ #app.menu-open #sidebar nav{overflow:visible;flex:none;gap:5px;padding:0 0 18px}
+ #app #sidebar .nav-item{min-height:54px;padding:7px 12px;gap:13px;font:600 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#233a59;border:0;background:transparent;border-radius:16px;box-shadow:none}
+ #app #sidebar .nav-icon-wrap{background:#eef4ff;color:#2156bc;border:0;width:36px;height:36px;border-radius:12px}
+ #app #sidebar .nav-item.active{color:#fff;background:#1557d5;box-shadow:0 4px 12px #1659cb24}
+ #app #sidebar .nav-item.active .nav-icon-wrap{color:white;background:#ffffff24}
+ #app #sidebar .nav-item.active::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:white}
+ #app #sidebar button:focus-visible{outline:2px solid #1457cf;outline-offset:2px}
+ #app #sidebar button:active{opacity:.78}
+ #sidebar .drawer-account{display:flex;align-items:center;gap:12px;padding:15px 10px 10px;border-top:1px solid #e4ebf6}
+ #sidebar .drawer-account div{min-width:0}
+ #sidebar .drawer-account strong{display:block;color:#112345;font-size:15px;overflow-wrap:anywhere}
+ #sidebar .drawer-account small{display:block;font-size:12px;color:#506480;margin-top:3px}
+ #sidebar .drawer-initials{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;font-weight:750;font-size:14px;background:#e5efff;color:#124ba7}
+ #app #sidebar .drawer-signout{margin:0;color:#aa3045;font-size:14px}
+ #app #sidebar .drawer-signout .nav-icon-wrap{background:#fff0f2;color:#aa3045}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ #app.menu-open #sidebar{animation:drawer-enter .23s cubic-bezier(.2,.8,.2,1)}
+ #app.menu-open #sidebarBackdrop{animation:drawer-shade .18s ease-out}
+ @keyframes drawer-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+ @keyframes drawer-shade{from{opacity:0}to{opacity:1}}
+}
