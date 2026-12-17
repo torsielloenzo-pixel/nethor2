@@ -14,7 +14,7 @@ import {getPlanningWeek,getImportHistory,publishPlanningWeek,verifyPublishedWeek
 import {analyzeEmployeeDay,compareContractHours} from '../domain/planning-core.js';
 import {normalizeName} from '../domain/employee-linker.js';
 import {dateInParis,moveDate,mondayFor,personalOverview,plannedActivity} from '../domain/personal-overview.js';
-import {renderMobilePlanning} from './planning-mobile.js';
+import {renderMobilePlanning} from './planning-mobile.js?v=20261217-b3';
 import {readCalendarSubscription} from '../data/calendar-subscription.js';
 import {renderPlanningYear} from './planning-year.js';
 import {renderDesktopPlanningDay,renderDesktopPlanningLegend} from './planning-desktop-colors.js';
@@ -562,6 +562,19 @@ function analyze(model){
   });
   return {people,issues,coverage};
 }
+async function jumpMobilePlanning(day){
+  if(weekLoadBusy||!smallScreen()||state.page!=='planning'||!['week','day'].includes(state.view))return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<MIN_PLANNING_DATE||iso(parseDate(day))!==day)return;
+  const week=mondayOf(day);
+  if(week<MIN_PLANNING_DATE)return;
+  if(week!==state.week)state.weekData=null;
+  state.week=week;
+  state.day=day;
+  state.mobilePlanning.dayFilter='all';
+  state.mobilePlanning.awayExpanded=false;
+  if(state.weekData)render();
+  else await loadWeek();
+}
 async function loadWeek(){
   if(weekLoadBusy)return;
   const requestedWeek=state.week;
@@ -1040,6 +1053,7 @@ function pagePlanning(metrics){
       today:dateInParis(),selectedDay:state.day});
   }
   if(smallScreen())return renderMobilePlanning({
+    minDate:mondayOf(MIN_PLANNING_DATE)===MIN_PLANNING_DATE?MIN_PLANNING_DATE:plusDays(mondayOf(MIN_PLANNING_DATE),7),
     weekStart:state.week,selectedDay:state.day,view:state.view,
     model:visibleModel(),profiles:state.profiles,
     currentProfile:state.profile,allowYear:annualAllowed(),filter:state.mobilePlanning.dayFilter,
@@ -2097,6 +2111,11 @@ ROOT.addEventListener('click',async event=>{
     if(nextWeek!==state.week){state.week=nextWeek;await loadWeek();}
     else render();
    }
+  else if(smallScreen()&&state.page==='planning'&&['week','day'].includes(state.view)&&['today','prev','next'].includes(action)){
+    const step=state.view==='day'?1:7;
+    const base=datesFor(state.week).includes(state.day)?state.day:state.week;
+    await jumpMobilePlanning(action==='today'?dateInParis():plusDays(base,action==='prev'?-step:step));
+  }
    else if(action==='today'){
     if(weekLoadBusy)return;
     const today=dateInParis(),week=mondayOf(today),same=state.week===week;
@@ -2106,15 +2125,6 @@ ROOT.addEventListener('click',async event=>{
   }
   else if(action==='prev'||action==='next'){
     if(weekLoadBusy)return;
-    if(smallScreen()&&state.page==='planning'&&state.view==='day'){
-      const target=plusDays(state.day,action==='prev'?-1:1),week=mondayOf(target);
-      if(week<MIN_PLANNING_DATE)return;
-      const changed=week!==state.week;
-      if(changed)state.weekData=null;
-      state.day=target;state.week=week;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;
-      if(changed||!state.weekData)await loadWeek();else render();
-      return;
-    }
     const dayIndex=datesFor(state.week).indexOf(state.day);
     const targetWeek=plusDays(state.week,action==='prev'?-7:7);
     if(targetWeek<MIN_PLANNING_DATE)return;
@@ -2162,6 +2172,11 @@ ROOT.addEventListener('keydown',event=>{
  }
 });
 ROOT.addEventListener('change',event=>{
+ if(event.target.matches('[data-planning-jump]')){
+   if(!event.target.value||!event.target.validity.valid)event.target.value=state.day;
+   else void jumpMobilePlanning(event.target.value);
+   return;
+ }
  if(event.target.id==='planningEditorStatus'&&planningEditor.active){
    const times=ROOT.querySelector('[data-editor-times]');
    if(times)times.hidden=event.target.value!=='work';

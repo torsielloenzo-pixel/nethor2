@@ -89,34 +89,36 @@ function strip(dates,selected,today){
    '<button type="button" class="n2pm-day'+(date===selected?' selected':'')+(date===today?' today':'')+'" data-mobile-planning-day="'+date+'" aria-pressed="'+(date===selected)+'"'+(date===today?' aria-current="date"':'')+' aria-label="'+safe(SHORT[i]+' '+dateLabel(date))+'">'+
    '<span>'+SHORT[i]+'</span><strong>'+Number(date.slice(-2))+'</strong></button>').join('')+'</div>';
 }
-function freshnessLabel(value){
- const d=new Date(value||0);
- if(!Number.isFinite(d.getTime())||!value)return 'Planning non vérifié sur cet appareil';
- return 'Mis à jour à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+function periodLabel(week,day,dayMode){
+ const label=(value,options)=>new Date(value+'T12:00:00Z').toLocaleDateString('fr-FR',{...options,timeZone:'UTC'});
+ const full={day:'numeric',month:'short',year:'numeric'};
+ if(dayMode)return label(day,{weekday:'short',...full});
+ const end=dateAt(week,6);
+ const startOptions=week.slice(0,7)===end.slice(0,7)?{day:'numeric'}:
+  week.slice(0,4)===end.slice(0,4)?{day:'numeric',month:'short'}:full;
+ return label(week,startOptions).replace(/ /g,' ')+' – '+label(end,full).replace(/ /g,' ');
 }
 function toolbar(weekStart,view,allowYear=false,meta={}){
  const online=meta.isOnline!==false;
  const disabled=meta.loading||!online?' disabled':'';
- const start=new Date(weekStart+'T12:00:00Z');
- const month=start.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
- const today=meta.today||parisClock(new Date()).key;
- const selected=meta.selected||weekStart;
  const dayMode=view==='day';
- const isCurrent=dayMode?selected===today:today>=weekStart&&today<=dateAt(weekStart,6);
- const title=dayMode?new Date(selected+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):month;
- const subtitle=dayMode?(isCurrent?'Aujourd’hui':selected.slice(0,4)):dateLabel(weekStart)+' – '+dateLabel(dateAt(weekStart,6));
- const unit=dayMode?'Jour':'Semaine';
- return '<div class="n2pm-toolbar n2pm-toolbar-compact">'+
-  '<div class="n2pm-segmented" aria-label="Mode du planning">'+
-  '<button type="button" data-action="week-view" class="'+(view==='week'?'selected':'')+'" aria-pressed="'+(view==='week')+'">Semaine</button>'+
-  '<button type="button" data-action="day-view" class="'+(view==='day'?'selected':'')+'" aria-pressed="'+(view==='day')+'">Jour</button>'+
-  (allowYear?'<button type="button" data-action="year-view" class="n2pm-year-btn" aria-pressed="false">Année</button>':'')+'</div>'+
-  '<div class="n2pm-pager">'+
-  '<button type="button" data-action="prev" aria-label="'+unit+' précédent'+(dayMode?'':'e')+'"'+disabled+'>‹</button>'+
-  '<span aria-live="polite"><strong>'+safe(title.charAt(0).toUpperCase()+title.slice(1))+'</strong><small>'+safe(subtitle)+'</small></span>'+
-  '<button type="button" class="n2pm-quick-today'+(isCurrent?' is-current':'')+'" data-action="today" aria-label="Revenir à aujourd’hui" title="Aujourd’hui"'+disabled+'><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></button>'+
+ const selected=meta.selected||weekStart;
+ const back=disabled||(meta.minDate&&dateAt(dayMode?selected:weekStart,dayMode?-1:-7)<meta.minDate?' disabled':'');
+ const title=safe(periodLabel(weekStart,selected,dayMode));
+ const tabs=[['week','Semaine'],['day','Jour']];
+ if(allowYear)tabs.push(['year','Année']);
+ const modes=tabs.map(([key,label])=>'<button type="button" data-action="'+key+'-view" aria-pressed="'+(view===key)+'">'+label+'</button>').join('');
+ const arrow=(action,label,path,blocked)=>'<button type="button" data-action="'+action+'" aria-label="'+label+'"'+blocked+'><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg></button>';
+ return '<div class="b3-tools">'+
+  '<div class="b3-modes" role="group" aria-label="Mode du planning">'+modes+
   (meta.calendarEnabled?'<button type="button" class="n2pm-calendar-add" data-action="calendar-subscribe" aria-label="Abonner Calendrier à NETHOR" title="Ajouter NETHOR au calendrier"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M12 13v6M9 16h6"/></svg></button>':'')+
-  '<button type="button" data-action="next" aria-label="'+unit+' suivant'+(dayMode?'':'e')+'"'+disabled+'>›</button></div>'+
+  '</div><div class="n2pm-pager b3-period">'+
+  arrow('prev',dayMode?'Jour précédent':'Semaine précédente','M15 5l-7 7 7 7',back)+
+  arrow('next',dayMode?'Jour suivant':'Semaine suivante','M9 5l7 7-7 7',disabled)+
+  '<label class="b3-date"><span aria-live="polite">'+title+'</span>'+
+  '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg>'+
+  '<input type="date" data-planning-jump aria-label="Choisir une date" value="'+safe(selected)+'" min="'+safe(meta.minDate)+'" max="9999-12-31"'+disabled+'></label>'+
+  '<button type="button" class="b3-today" data-action="today"'+disabled+'>Aujourd’hui</button></div>'+
   ((!online||meta.updateReady)?'<div class="n2pm-context" role="status">'+
    (!online?'<span class="n2pm-network" data-online="false">Hors ligne</span>':'')+
    (meta.updateReady?'<button type="button" class="n2pm-update-btn" data-action="pwa-update">Mettre à jour NETHOR</button>':'')+
@@ -219,7 +221,7 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  if(isToday)out+='<p class="n2pm-footnote">Les statuts reflètent les horaires prévus, pas une présence confirmée.</p>';
  return out;
 }
-export function renderMobilePlanning({weekStart,selectedDay,view,model,profiles,currentProfile,filter='all',awayExpanded=false,allowYear=false,calendarSubscriptionEnabled=false,loading=false,error='',updatedAt=0,isOnline=true,updateReady=false,now=new Date()}){
+export function renderMobilePlanning({weekStart,selectedDay,view,model,profiles,currentProfile,minDate='',filter='all',awayExpanded=false,allowYear=false,calendarSubscriptionEnabled=false,loading=false,error='',updatedAt=0,isOnline=true,updateReady=false,now=new Date()}){
  const result=planningMobileData(model,profiles,currentProfile,weekStart);
  const selected=result.dates.includes(selectedDay)?selectedDay:result.dates[0];
  const canSubscribeCalendar=Boolean(calendarSubscriptionEnabled);
@@ -233,7 +235,7 @@ export function renderMobilePlanning({weekStart,selectedDay,view,model,profiles,
  const syncing=loading&&model?'<div class="n2pm-syncing" role="status">Actualisation de la dernière version…</div>':'';
  const history='<button type="button" class="n2pm-history-link" data-action="personal-history-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span><strong>Historique personnel</strong><small>Retrouver les anciennes versions de mon planning</small></span><b aria-hidden="true">›</b></button>';
  return '<section class="n2pm" aria-label="Planning mobile de l’équipe">'+
-  '<div class="n2pm-navigation">'+toolbar(weekStart,view,allowYear,{updatedAt,isOnline,updateReady,loading,calendarEnabled:canSubscribeCalendar,selected,today:clock.key})+
+  '<div class="n2pm-navigation b3">'+toolbar(weekStart,view,allowYear,{minDate,isOnline,updateReady,loading,calendarEnabled:canSubscribeCalendar,selected})+
   (result.available?strip(result.dates,selected,clock.key):'')+'</div>'+
   offline+syncing+
   (error?'<p class="n2pm-error" role="alert">'+safe(error)+'</p>':'')+
