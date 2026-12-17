@@ -86,7 +86,7 @@ function colorShifts(shifts,compact=false){
 }
 function strip(dates,selected,today){
  return '<div class="n2pm-days" role="group" aria-label="Choisir une journée">'+dates.map((date,i)=>
-   '<button type="button" class="n2pm-day'+(date===selected?' selected':'')+(date===today?' today':'')+'" data-mobile-planning-day="'+date+'" aria-pressed="'+(date===selected)+'"'+(date===today?' aria-current="date"':'')+' aria-label="'+safe(SHORT[i]+' '+dateLabel(date))+'">'+
+   '<button type="button" class="n2pm-day'+(date===selected?' selected':'')+(date===today?' today':'')+'" data-mobile-planning-open="'+date+'" aria-pressed="'+(date===selected)+'"'+(date===today?' aria-current="date"':'')+' aria-label="'+safe(SHORT[i]+' '+dateLabel(date))+'">'+
    '<span>'+SHORT[i]+'</span><strong>'+Number(date.slice(-2))+'</strong></button>').join('')+'</div>';
 }
 function freshnessLabel(value){
@@ -98,25 +98,29 @@ function toolbar(weekStart,view,allowYear=false,meta={}){
  const online=meta.isOnline!==false;
  const disabled=meta.loading||!online?' disabled':'';
  const start=new Date(weekStart+'T12:00:00Z');
- const month=start.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+ const end=new Date(dateAt(weekStart,6)+'T12:00:00Z');
  const today=meta.today||parisClock(new Date()).key;
  const selected=meta.selected||weekStart;
  const dayMode=view==='day';
  const isCurrent=dayMode?selected===today:today>=weekStart&&today<=dateAt(weekStart,6);
- const title=dayMode?new Date(selected+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):month;
- const subtitle=dayMode?(isCurrent?'Aujourd’hui':selected.slice(0,4)):dateLabel(weekStart)+' – '+dateLabel(dateAt(weekStart,6));
+ const format=(d,options)=>d.toLocaleDateString('fr-FR',{...options,timeZone:'UTC'});
+ const sameMonth=start.getUTCMonth()===end.getUTCMonth();
+ const title=dayMode?format(new Date(selected+'T12:00:00Z'),{weekday:'short',day:'numeric',month:'short'}):
+  (sameMonth?start.getUTCDate():format(start,{day:'numeric',month:'short'}))+' – '+format(end,{day:'numeric',month:sameMonth?'long':'short'});
+ const subtitle=dayMode?selected.slice(0,4):start.getUTCFullYear()===end.getUTCFullYear()?weekStart.slice(0,4):start.getUTCFullYear()+' – '+end.getUTCFullYear();
  const unit=dayMode?'Jour':'Semaine';
  return '<div class="n2pm-toolbar n2pm-toolbar-compact">'+
-  '<div class="n2pm-segmented" aria-label="Mode du planning">'+
+  '<div class="n2pm-modes"><div class="n2pm-segmented" aria-label="Mode du planning">'+
   '<button type="button" data-action="week-view" class="'+(view==='week'?'selected':'')+'" aria-pressed="'+(view==='week')+'">Semaine</button>'+
   '<button type="button" data-action="day-view" class="'+(view==='day'?'selected':'')+'" aria-pressed="'+(view==='day')+'">Jour</button>'+
   (allowYear?'<button type="button" data-action="year-view" class="n2pm-year-btn" aria-pressed="false">Année</button>':'')+'</div>'+
-  '<div class="n2pm-pager">'+
+  (meta.calendarEnabled?'<button type="button" class="n2pm-calendar-add" data-action="calendar-subscribe" aria-label="Abonner Calendrier à NETHOR" title="Ajouter NETHOR au calendrier"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M12 13v6M9 16h6"/></svg></button>':'')+
+  '</div><div class="n2pm-pager">'+
   '<button type="button" data-action="prev" aria-label="'+unit+' précédent'+(dayMode?'':'e')+'"'+disabled+'>‹</button>'+
   '<span aria-live="polite"><strong>'+safe(title.charAt(0).toUpperCase()+title.slice(1))+'</strong><small>'+safe(subtitle)+'</small></span>'+
-  '<button type="button" class="n2pm-quick-today'+(isCurrent?' is-current':'')+'" data-action="today" aria-label="Revenir à aujourd’hui" title="Aujourd’hui"'+disabled+'><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></button>'+
-  (meta.calendarEnabled?'<button type="button" class="n2pm-calendar-add" data-action="calendar-subscribe" aria-label="Abonner Calendrier à NETHOR" title="Ajouter NETHOR au calendrier"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M12 13v6M9 16h6"/></svg></button>':'')+
-  '<button type="button" data-action="next" aria-label="'+unit+' suivant'+(dayMode?'':'e')+'"'+disabled+'>›</button></div>'+
+  '<button type="button" data-action="next" aria-label="'+unit+' suivant'+(dayMode?'':'e')+'"'+disabled+'>›</button>'+
+  '<button type="button" class="n2pm-quick-today'+(isCurrent?' is-current':'')+'" data-action="today" aria-label="Revenir à aujourd’hui" title="Aujourd’hui"'+disabled+'>Aujourd’hui</button>'+
+  '</div>'+
   ((!online||meta.updateReady)?'<div class="n2pm-context" role="status">'+
    (!online?'<span class="n2pm-network" data-online="false">Hors ligne</span>':'')+
    (meta.updateReady?'<button type="button" class="n2pm-update-btn" data-action="pwa-update">Mettre à jour NETHOR</button>':'')+
@@ -137,9 +141,9 @@ function weekCard(emp,chosen){
   (exceeds?'<b>Écart contrat</b>':'')+'</div></header>';
  const slots=emp.days.map((d,i)=>{
   const flag=d.kind==='work'?(d.shifts[0]?.color||'g'):d.kind;
-  return '<button type="button" class="n2pm-slot'+(d.date===chosen?' selected':'')+'" data-color="'+flag+'" data-mobile-planning-open="'+d.date+'" aria-label="'+safe(SHORT[i]+' '+dateLabel(d.date)+': '+(d.shifts.length?d.shifts.map(s=>minute(s.start)+'-'+minute(s.end)).join(', '):statusLabel(d.kind)))+'">'+
-  (d.shifts.length?d.shifts.map(s=>'<span class="n2pm-mini-shift" data-color="'+s.color+'"><small>'+safe(shiftLabel(s.color))+'</small><strong>'+minute(s.start)+'</strong><strong>'+minute(s.end)+'</strong></span>').join(''):
-   '<span class="n2pm-slot-off">'+safe(statusLabel(d.kind))+'</span>')+'</button>';
+  return '<button type="button" class="n2pm-slot'+(d.date===chosen?' selected':'')+'" data-color="'+flag+'" data-mobile-planning-open="'+d.date+'" aria-label="'+safe(emp.name+', '+SHORT[i]+' '+dateLabel(d.date)+': '+(d.shifts.length?d.shifts.map(s=>minute(s.start)+'-'+minute(s.end)).join(', '):statusLabel(d.kind)))+'">'+
+  (d.shifts.length?d.shifts.map(s=>'<span class="n2pm-mini-shift" data-color="'+s.color+'"><strong>'+minute(s.start)+'</strong><strong>'+minute(s.end)+'</strong></span>').join(''):
+   '<span class="n2pm-slot-off">'+safe(({unavailable:'Indis.',empty:'—',unknown:'?'})[d.kind]||statusLabel(d.kind))+'</span>')+'</button>';
  }).join('');
  return '<article class="n2pm-week-card'+(emp.isMe?' is-me':'')+'">'+header+'<div class="n2pm-slots">'+slots+'</div></article>';
 }
@@ -209,7 +213,7 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  visible.sort((a,b)=>(rank[stateOf(a).key]??3)-(rank[stateOf(b).key]??3)||
   (a.row.shifts[0]?.start??0)-(b.row.shifts[0]?.start??0)||a.emp.name.localeCompare(b.emp.name,'fr'));
  let out=counts;
- if(mine.length)out+='<div class="n2pm-section-title">Mon planning</div>'+mine.map(x=>dayPerson(x.emp,x.row,stateOf(x),true)).join('');
+ if(mine.length)out+=mine.map(x=>dayPerson(x.emp,x.row,stateOf(x),true)).join('');
  else out+='<div class="n2pm-empty n2pm-unlinked">Aucun collaborateur n’est associé à ton compte sur ce planning.</div>';
  out+='<div class="n2pm-section-title"><span>Équipe du jour</span><small>'+team.length+' planifiés</small></div>'+
   pills(options,filter,'day')+'<div class="n2pm-day-list">'+
@@ -232,7 +236,7 @@ export function renderMobilePlanning({weekStart,selectedDay,view,model,profiles,
  const offline=isOnline?'':'<div class="n2pm-offline" role="status"><strong>Mode hors ligne</strong><span>Seules les données déjà chargées dans cette session peuvent rester visibles. Elles peuvent ne plus être à jour.</span></div>';
  const syncing=loading&&model?'<div class="n2pm-syncing" role="status">Actualisation de la dernière version…</div>':'';
  const history='<button type="button" class="n2pm-history-link" data-action="personal-history-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span><strong>Historique personnel</strong><small>Retrouver les anciennes versions de mon planning</small></span><b aria-hidden="true">›</b></button>';
- return '<section class="n2pm" aria-label="Planning mobile de l’équipe">'+
+ return '<section class="n2pm schedule" aria-label="Planning mobile de l’équipe">'+
   '<div class="n2pm-navigation">'+toolbar(weekStart,view,allowYear,{updatedAt,isOnline,updateReady,loading,calendarEnabled:canSubscribeCalendar,selected,today:clock.key})+
   (result.available?strip(result.dates,selected,clock.key):'')+'</div>'+
   offline+syncing+
