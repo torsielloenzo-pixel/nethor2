@@ -815,38 +815,3 @@
  @keyframes drawer-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
  @keyframes drawer-shade{from{opacity:0}to{opacity:1}}
 }
-
-/* Planning mobile : une même grille pour les dates et les horaires. */
-@media(max-width:760px){
- #app.mobile-planning-active .schedule{--cell-gap:clamp(2px, .85vw, 5px);gap:6px}
- #app.mobile-planning-active .schedule .n2pm-navigation{display:contents}
- #app.mobile-planning-active .schedule .n2pm-toolbar-compact{padding:6px;gap:4px;border-radius:16px}
- #app .schedule .n2pm-modes{display:flex;align-items:center;gap:6px;min-width:0}
- #app.mobile-planning-active .schedule .n2pm-modes .n2pm-segmented{flex:1;min-width:0;padding:3px;border-radius:12px}
- #app.mobile-planning-active .schedule .n2pm-segmented button{padding:4px 1px;border-radius:10px;font-size:clamp(11px,3.35vw,14px)}
- #app .schedule .n2pm-calendar-add{display:grid;place-items:center;flex:none;width:44px;height:44px;background:#eef4ff;color:#1855ba;border:0;border-radius:12px}
- #app.mobile-planning-active .schedule .n2pm-toolbar-compact .n2pm-pager{grid-template-columns:42px minmax(0,1fr) 42px auto;gap:3px}
- #app.mobile-planning-active .schedule .n2pm-toolbar-compact .n2pm-pager>button{width:100%;height:44px;border:0;background:#f3f6fc;border-radius:11px}
- #app.mobile-planning-active .schedule .n2pm-toolbar-compact .n2pm-pager .n2pm-quick-today{padding:0 8px;font-size:12px;font-weight:750;color:#164eae;background:#e8f0ff}
- #app.mobile-planning-active .schedule .n2pm-toolbar-compact .n2pm-pager>span strong{font-size:clamp(12px,3.65vw,16px);text-wrap:balance;overflow-wrap:normal}
- #app.mobile-planning-active .schedule .n2pm-days,#app .schedule .n2pm-slots{gap:var(--cell-gap)}
- #app.mobile-planning-active .schedule .n2pm-days{position:sticky;top:0;z-index:5;align-self:start;padding:4px 6px;background:#f1f5fb;border-radius:0 0 12px 12px}
- #app.mobile-planning-active .schedule .n2pm-day{min-height:48px;padding:3px 0;gap:2px;border-radius:11px;border-color:transparent;box-shadow:none}
- #app .schedule .n2pm-day:not(.selected){background:transparent}
- #app.mobile-planning-active .schedule .n2pm-week-card{padding:8px 5px 6px;border-radius:15px}
- #app.mobile-planning-active .schedule .n2pm-week-person{padding:0 5px;margin-bottom:6px}
- #app .schedule .n2pm-avatar{width:28px;height:28px}
- #app .schedule .is-me .n2pm-avatar{background:#1858cd;color:white}
- #app .schedule .n2pm-person-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
- #app .schedule .n2pm-person-name small{margin:0;color:#2156ad;background:#e8f1ff;padding:3px 6px;font-size:10px;border-radius:8px}
- #app.mobile-planning-active .schedule .n2pm-slot{min-height:46px;border-radius:9px}
- #app.mobile-planning-active .schedule .n2pm-slot.selected{outline:0;box-shadow:inset 0 -3px #2665db}
- #app.mobile-planning-active .schedule .n2pm-mini-shift strong{font-size:clamp(10px,3vw,14px);line-height:1.28;letter-spacing:-.35px;font-weight:750}
- #app.mobile-planning-active .schedule .n2pm-slot-off{font-size:clamp(9px,2.65vw,12px);letter-spacing:-.3px}
- #app.mobile-planning-active .schedule .n2pm-day-card{padding:10px;border-radius:15px}
- #app .schedule .n2pm-day-person{margin-bottom:6px}
- #app .schedule .n2pm-shift{min-height:36px;padding:6px 9px;border-left-width:3px}
- #app .schedule .n2pm-filters{flex-wrap:wrap;gap:4px}
- #app .schedule .n2pm-filters button{min-height:38px}
- #app.mobile-planning-active .schedule button:focus-visible{outline:2px solid #12378a;outline-offset:-2px}
-}
