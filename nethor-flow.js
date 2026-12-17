@@ -106,7 +106,6 @@ function onScreen(){
    return;
  }
  enhanceHome(screen);
- screen.querySelector('.n2pm-navigation')?.classList.toggle('pm-small',screen.scrollTop>72);
  const page=active(nav)?.dataset.page;
  if(!page)return;
  if(page!==previous){
@@ -145,27 +144,4 @@ if(root)new MutationObserver(()=>{if(document.querySelector('#screen')!==lastScr
 window.addEventListener('resize',()=>requestAnimationFrame(onScreen),{passive:true});
 document.addEventListener('animationend',e=>{if(e.target.id==='screen')e.target.classList.remove('flow-enter-forward','flow-enter-backward');if(e.target.classList?.contains('flow-pop'))e.target.classList.remove('flow-pop');});
 attach();
-})();
-// Planning mobile : conserver les dates et les actions pendant le défilement.
-(()=>{
- const selector='.n2pm-navigation';
- function compact(screen){
-  const nav=screen.querySelector(selector);
-  if(!nav)return;
-  if(screen.scrollTop>72)nav.classList.add('pm-small');
-  if(screen.scrollTop<12)nav.classList.remove('pm-small');
- }
- document.addEventListener('scroll',e=>{
-  if(e.target.id==='screen')compact(e.target);
- },{capture:true,passive:true});
- function dismiss(except,restore=false){
-  document.querySelectorAll(selector+' details[open]').forEach(menu=>{
-   if(menu===except)return;
-   menu.open=false;
-   if(restore)menu.querySelector('summary').focus();
-  });
- }
- document.addEventListener('click',e=>dismiss(e.target.closest('.pm-bar summary')?.parentElement),true);
- document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss(null,true);});
- document.addEventListener('focusin',e=>dismiss(e.target.closest('.pm-bar details')));
 })();

@@ -14,7 +14,7 @@ import {getPlanningWeek,getImportHistory,publishPlanningWeek,verifyPublishedWeek
 import {analyzeEmployeeDay,compareContractHours} from '../domain/planning-core.js';
 import {normalizeName} from '../domain/employee-linker.js';
 import {dateInParis,moveDate,mondayFor,personalOverview,plannedActivity} from '../domain/personal-overview.js';
-import {renderMobilePlanning} from './planning-mobile.js?v=20261217-1';
+import {renderMobilePlanning} from './planning-mobile.js';
 import {readCalendarSubscription} from '../data/calendar-subscription.js';
 import {renderPlanningYear} from './planning-year.js';
 import {renderDesktopPlanningDay,renderDesktopPlanningLegend} from './planning-desktop-colors.js';
@@ -399,13 +399,6 @@ function paintPlanningNotifications(){
   if(!button||!badge||!panel)return;
   const n=state.planningNotifications;
   const visible=Boolean(smallScreen()&&n.enabled===true&&state.user);
-  const changed=new Set(visible?n.items.filter(item=>!item.read_at&&item.kind==='planning_shift_change').map(item=>item.planning_date):[]);
-  ROOT.querySelectorAll('.n2pm-day[data-mobile-planning-day]').forEach(day=>{
-    const modified=changed.has(day.dataset.mobilePlanningDay);
-    day.classList.toggle('pm-changed',modified);
-    if(modified)day.setAttribute('aria-description','Modification non lue');
-    else day.removeAttribute('aria-description');
-  });
   button.hidden=!visible;
   const unread=n.items.filter(item=>!item.read_at).length;
   badge.hidden=!visible||unread===0;
@@ -1046,7 +1039,7 @@ function pagePlanning(metrics){
     return renderPlanningYear({...state.mobilePlanning.annual,year:state.mobilePlanning.year,
       today:dateInParis(),selectedDay:state.day});
   }
-  if(smallScreen())return renderMobilePlanning({minDate:MIN_PLANNING_DATE,
+  if(smallScreen())return renderMobilePlanning({
     weekStart:state.week,selectedDay:state.day,view:state.view,
     model:visibleModel(),profiles:state.profiles,
     currentProfile:state.profile,allowYear:annualAllowed(),filter:state.mobilePlanning.dayFilter,
@@ -1904,7 +1897,6 @@ ROOT.addEventListener('click',async event=>{
   }
   const mobileDay=event.target.closest('[data-mobile-planning-day]');
   if(mobileDay&&smallScreen()&&state.page==='planning'){
-    ROOT.querySelector('#screen').scrollTop=0;
     state.day=mobileDay.dataset.mobilePlanningDay;state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;render();return;
   }
   const mobileOpen=event.target.closest('[data-mobile-planning-open]');
@@ -2108,10 +2100,6 @@ ROOT.addEventListener('click',async event=>{
    else if(action==='today'){
     if(weekLoadBusy)return;
     const today=dateInParis(),week=mondayOf(today),same=state.week===week;
-    if(smallScreen()&&state.page==='planning'){
-      ROOT.querySelector('#screen').scrollTop=0;
-      if(!same)state.weekData=null;
-    }
     state.week=week;state.day=today;state.mobilePlanning.dayFilter='all';
     if(smallScreen()&&same&&state.weekData){render();return;}
     await loadWeek();
@@ -2130,7 +2118,6 @@ ROOT.addEventListener('click',async event=>{
     const dayIndex=datesFor(state.week).indexOf(state.day);
     const targetWeek=plusDays(state.week,action==='prev'?-7:7);
     if(targetWeek<MIN_PLANNING_DATE)return;
-    if(smallScreen())state.weekData=null;
     state.week=targetWeek;
     state.day=smallScreen()&&dayIndex>=0?plusDays(state.week,dayIndex):state.week;
     await loadWeek();
@@ -2175,19 +2162,6 @@ ROOT.addEventListener('keydown',event=>{
  }
 });
 ROOT.addEventListener('change',event=>{
- if(event.target.matches('[data-pm-date]')&&smallScreen()&&state.page==='planning'){
-   const day=event.target.value;
-   if(weekLoadBusy||!day||!event.target.validity.valid||day.length!==10||mondayOf(day)<MIN_PLANNING_DATE){
-     event.target.value=state.day;return;
-   }
-   const week=mondayOf(day);
-   if(week!==state.week)state.weekData=null;
-   state.day=day;state.week=week;
-   state.mobilePlanning.dayFilter='all';state.mobilePlanning.awayExpanded=false;
-   ROOT.querySelector('#screen').scrollTop=0;
-   if(state.weekData)render();else loadWeek();
-   return;
- }
  if(event.target.id==='planningEditorStatus'&&planningEditor.active){
    const times=ROOT.querySelector('[data-editor-times]');
    if(times)times.hidden=event.target.value!=='work';

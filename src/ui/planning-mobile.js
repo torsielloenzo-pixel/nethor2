@@ -84,46 +84,10 @@ function colorShifts(shifts,compact=false){
   (compact?'':'<small>'+safe(shiftLabel(s.color))+' · '+duration((s.end-s.start)/60)+'</small>')+
  '</span>').join('');
 }
-// Regrouper les profils liés sans compter deux fois les plages communes.
-function personalDays(data){
- const mine=data.employees.filter(e=>e.isMe);
- if(!mine.length)return [];
- return data.dates.map((date,i)=>{
-  const rows=mine.map(e=>e.days[i]);
-  const slots=[];
-  for(const shift of rows.flatMap(r=>r.shifts).sort((a,b)=>a.start-b.start)){
-   const last=slots.at(-1);
-   if(last&&shift.start<=last.end)last.end=Math.max(last.end,shift.end);
-   else slots.push({...shift});
-  }
-  const kind=slots.length>1?'split':slots[0]?.color||
-   ['leave','red','orange','unavailable'].find(k=>rows.some(r=>r.kind===k))||'unknown';
-  const label=slots.length>1?'Coupure':slots.length?shiftLabel(kind):statusLabel(kind);
-  const hours=slots.map(r=>minute(r.start)+' – '+minute(r.end)).join(' · ');
-  return {date,kind:statusKind(kind),label,hours,slots,minutes:slots.reduce((n,r)=>n+r.end-r.start,0)};
- });
-}
-function strip(dates,selected,today,days){
- return '<div class="n2pm-days" role="group" aria-label="Choisir une journée">'+dates.map((date,i)=>{
-  const d=days[i],info=d?', '+d.label+' '+d.hours:'';
-  return '<button type="button" class="n2pm-day'+(date===selected?' selected':'')+(date===today?' today':'')+'" data-mobile-planning-day="'+date+'" aria-pressed="'+(date===selected)+'"'+(date===today?' aria-current="date"':'')+' aria-label="'+safe(SHORT[i]+' '+dateLabel(date)+info)+'">'+
-   '<span>'+SHORT[i]+'</span><strong>'+Number(date.slice(-2))+'</strong><i aria-hidden="true" data-mark="'+(d?.kind||'')+'"></i></button>';
- }).join('')+'</div>';
-}
-function personalFocus(days,selected,clock){
- const day=days.find(d=>d.date===selected);
- if(!day||day.kind==='unknown')return '';
- const total=days.reduce((n,d)=>n+d.minutes,0);
- const next=days.find(d=>d.date>selected&&d.kind==='rest');
- const upcoming=days.flatMap(d=>d.slots.map(slot=>({date:d.date,start:slot.start})))
-  .find(s=>s.date>clock.key||(s.date===clock.key&&s.start>clock.minute));
- const following=upcoming&&selected===clock.key&&upcoming.date!==selected?
-  '<small>Prochain service · '+SHORT[days.findIndex(d=>d.date===upcoming.date)].toLowerCase()+'. '+Number(upcoming.date.slice(-2))+' à '+minute(upcoming.start)+'</small>':'';
- const when=selected===clock.key?'Aujourd’hui':new Date(selected+'T12:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',timeZone:'UTC'});
- return '<button type="button" class="pm-focus" data-mobile-planning-open="'+selected+'">'+
-  '<span>'+when+' · '+day.label+'<b aria-hidden="true">›</b></span>'+
-  '<strong>'+(day.hours||'Pas de service')+'</strong>'+
-  '<small>Semaine · '+duration(total/60)+(next?' &nbsp; / &nbsp; Repos '+SHORT[days.indexOf(next)].toLowerCase()+'. '+Number(next.date.slice(-2)):'')+'</small>'+following+'</button>';
+function strip(dates,selected,today){
+ return '<div class="n2pm-days" role="group" aria-label="Choisir une journée">'+dates.map((date,i)=>
+   '<button type="button" class="n2pm-day'+(date===selected?' selected':'')+(date===today?' today':'')+'" data-mobile-planning-day="'+date+'" aria-pressed="'+(date===selected)+'"'+(date===today?' aria-current="date"':'')+' aria-label="'+safe(SHORT[i]+' '+dateLabel(date))+'">'+
+   '<span>'+SHORT[i]+'</span><strong>'+Number(date.slice(-2))+'</strong></button>').join('')+'</div>';
 }
 function freshnessLabel(value){
  const d=new Date(value||0);
@@ -133,27 +97,30 @@ function freshnessLabel(value){
 function toolbar(weekStart,view,allowYear=false,meta={}){
  const online=meta.isOnline!==false;
  const disabled=meta.loading||!online?' disabled':'';
+ const start=new Date(weekStart+'T12:00:00Z');
+ const month=start.toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
+ const today=meta.today||parisClock(new Date()).key;
  const selected=meta.selected||weekStart;
- const month=new Date(selected+'T12:00Z').toLocaleDateString('fr-FR',{month:'long',timeZone:'UTC'});
  const dayMode=view==='day';
+ const isCurrent=dayMode?selected===today:today>=weekStart&&today<=dateAt(weekStart,6);
+ const title=dayMode?new Date(selected+'T12:00:00Z').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):month;
+ const subtitle=dayMode?(isCurrent?'Aujourd’hui':selected.slice(0,4)):dateLabel(weekStart)+' – '+dateLabel(dateAt(weekStart,6));
  const unit=dayMode?'Jour':'Semaine';
- const action=(key,label,attrs='')=>'<button type="button" data-action="'+key+'"'+attrs+'>'+label+'</button>';
- return '<div class="pm-bar">'+
-  '<label class="pm-date"><span>'+month+'</span> <em>'+selected.slice(0,4)+'</em><i></i>'+
-  '<input type="date" data-pm-date aria-label="Choisir une date" min="'+safe(meta.minDate)+'" value="'+selected+'"'+disabled+'></label>'+
-  '<details class="pm-view"><summary>'+unit+'<i></i></summary><div class="n2pm-segmented pm-options">'+
-  action('week-view','Semaine',' aria-pressed="'+!dayMode+'"')+action('day-view','Jour',' aria-pressed="'+dayMode+'"')+
-  (allowYear?action('year-view','Année'):'')+'</div></details>'+
-  '<details class="pm-more"><summary aria-label="Options du planning">•••</summary><div class="n2pm-pager pm-options">'+
-  action('today','Aujourd’hui',disabled)+
-  action('prev','‹ '+unit+' précédent'+(dayMode?'':'e'),disabled)+action('next',unit+' suivant'+(dayMode?'':'e')+' ›',disabled)+
-  (meta.calendarEnabled?action('calendar-subscribe','Ajouter au calendrier',' class="n2pm-calendar-add"'):'')+
-  action('refresh','Actualiser',disabled)+'</div></details></div>'+
-  (selected!==meta.today?'<button type="button" class="pm-back" data-action="today"'+disabled+'>↩ Aujourd’hui</button>':'')+
+ return '<div class="n2pm-toolbar n2pm-toolbar-compact">'+
+  '<div class="n2pm-segmented" aria-label="Mode du planning">'+
+  '<button type="button" data-action="week-view" class="'+(view==='week'?'selected':'')+'" aria-pressed="'+(view==='week')+'">Semaine</button>'+
+  '<button type="button" data-action="day-view" class="'+(view==='day'?'selected':'')+'" aria-pressed="'+(view==='day')+'">Jour</button>'+
+  (allowYear?'<button type="button" data-action="year-view" class="n2pm-year-btn" aria-pressed="false">Année</button>':'')+'</div>'+
+  '<div class="n2pm-pager">'+
+  '<button type="button" data-action="prev" aria-label="'+unit+' précédent'+(dayMode?'':'e')+'"'+disabled+'>‹</button>'+
+  '<span aria-live="polite"><strong>'+safe(title.charAt(0).toUpperCase()+title.slice(1))+'</strong><small>'+safe(subtitle)+'</small></span>'+
+  '<button type="button" class="n2pm-quick-today'+(isCurrent?' is-current':'')+'" data-action="today" aria-label="Revenir à aujourd’hui" title="Aujourd’hui"'+disabled+'><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></button>'+
+  (meta.calendarEnabled?'<button type="button" class="n2pm-calendar-add" data-action="calendar-subscribe" aria-label="Abonner Calendrier à NETHOR" title="Ajouter NETHOR au calendrier"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M12 13v6M9 16h6"/></svg></button>':'')+
+  '<button type="button" data-action="next" aria-label="'+unit+' suivant'+(dayMode?'':'e')+'"'+disabled+'>›</button></div>'+
   ((!online||meta.updateReady)?'<div class="n2pm-context" role="status">'+
    (!online?'<span class="n2pm-network" data-online="false">Hors ligne</span>':'')+
    (meta.updateReady?'<button type="button" class="n2pm-update-btn" data-action="pwa-update">Mettre à jour NETHOR</button>':'')+
-  '</div>':'');
+  '</div>':'')+'</div>';
 }
 function summary(cells){
  return '<div class="n2pm-summary">'+cells.map(c=>'<div><span>'+safe(c[0])+'</span><strong>'+safe(c[1])+'</strong></div>').join('')+'</div>';
@@ -252,24 +219,23 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
  if(isToday)out+='<p class="n2pm-footnote">Les statuts reflètent les horaires prévus, pas une présence confirmée.</p>';
  return out;
 }
-export function renderMobilePlanning({weekStart,selectedDay,view,minDate='',model,profiles,currentProfile,filter='all',awayExpanded=false,allowYear=false,calendarSubscriptionEnabled=false,loading=false,error='',updatedAt=0,isOnline=true,updateReady=false,now=new Date()}){
+export function renderMobilePlanning({weekStart,selectedDay,view,model,profiles,currentProfile,filter='all',awayExpanded=false,allowYear=false,calendarSubscriptionEnabled=false,loading=false,error='',updatedAt=0,isOnline=true,updateReady=false,now=new Date()}){
  const result=planningMobileData(model,profiles,currentProfile,weekStart);
  const selected=result.dates.includes(selectedDay)?selectedDay:result.dates[0];
  const canSubscribeCalendar=Boolean(calendarSubscriptionEnabled);
  const clock=parisClock(now);
- const days=personalDays(result);
  let content='';
  if(loading&&!model)content='<div class="n2pm-empty n2pm-loading" role="status"><strong>Chargement du planning…</strong><p>Vérification de la dernière version publiée.</p></div>';
- else if(!result.available)content='<div class="n2pm-empty"><strong>Aucun planning publié pour cette semaine.</strong><p>Choisis une autre semaine via le mois ou le menu •••.</p></div>';
+ else if(!result.available)content='<div class="n2pm-empty"><strong>Aucun planning publié pour cette semaine.</strong><p>Choisis une autre semaine avec les flèches.</p></div>';
  else if(view==='day')content=dayView(result,selected,clock.key,clock.minute,filter,awayExpanded);
  else content=weekView(result,selected,clock.key);
  const offline=isOnline?'':'<div class="n2pm-offline" role="status"><strong>Mode hors ligne</strong><span>Seules les données déjà chargées dans cette session peuvent rester visibles. Elles peuvent ne plus être à jour.</span></div>';
  const syncing=loading&&model?'<div class="n2pm-syncing" role="status">Actualisation de la dernière version…</div>':'';
  const history='<button type="button" class="n2pm-history-link" data-action="personal-history-toggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg><span><strong>Historique personnel</strong><small>Retrouver les anciennes versions de mon planning</small></span><b aria-hidden="true">›</b></button>';
  return '<section class="n2pm" aria-label="Planning mobile de l’équipe">'+
-  '<div class="n2pm-navigation">'+toolbar(weekStart,view,allowYear,{minDate,updatedAt,isOnline,updateReady,loading,calendarEnabled:canSubscribeCalendar,selected,today:clock.key})+
-  (result.available?strip(result.dates,selected,clock.key,days):'')+'</div>'+
+  '<div class="n2pm-navigation">'+toolbar(weekStart,view,allowYear,{updatedAt,isOnline,updateReady,loading,calendarEnabled:canSubscribeCalendar,selected,today:clock.key})+
+  (result.available?strip(result.dates,selected,clock.key):'')+'</div>'+
   offline+syncing+
   (error?'<p class="n2pm-error" role="alert">'+safe(error)+'</p>':'')+
-  (view==='week'?personalFocus(days,selected,clock):'')+content+history+'</section>';
+  content+history+'</section>';
 }
