@@ -815,3 +815,64 @@
  @keyframes drawer-enter{from{transform:translateX(-100%)}to{transform:translateX(0)}}
  @keyframes drawer-shade{from{opacity:0}to{opacity:1}}
 }
+
+/* Planning mobile et installé — le bandeau conserve les commandes en mode réduit. */
+@media(max-width:760px){
+ #app.mobile-planning-active .n2pm-navigation{
+  --accent:#2548ef;--ink:#101d39;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);
+  padding:4px 6px 8px;gap:4px;border-radius:20px;background:#fff;color:var(--ink);
+  box-shadow:0 3px 14px #1833670c;overflow-anchor:none
+ }
+ .pm-bar,.pm-date,.pm-bar summary{display:flex;align-items:center;gap:6px;min-height:44px}
+ .pm-bar{gap:2px}
+ .pm-date{position:relative;flex:1;min-width:0;padding-left:7px;letter-spacing:-.6px;font-size:clamp(15px,4.8vw,20px);font-weight:820}
+ .pm-date span{text-transform:capitalize}
+ .pm-date em{font-weight:500;color:#65728b;font-style:normal}
+ .pm-date input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-width:0;cursor:pointer}
+ .pm-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
+ .pm-date:focus-within{outline:2px solid var(--accent);border-radius:12px}
+ .pm-bar i{width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+ .pm-bar details{position:relative}
+ .pm-bar summary{list-style:none;justify-content:center;cursor:pointer;min-width:42px;font-size:14px;letter-spacing:1px}
+ .pm-bar summary::-webkit-details-marker{display:none}
+ .pm-bar .pm-view summary{background:#eaf0ff;border-radius:20px;color:#1b42cf;font-weight:750;font-size:13px;letter-spacing:0;padding:0 12px;min-height:36px;margin-block:4px}
+ #app .pm-bar .pm-options{position:absolute;top:100%;right:0;z-index:9;display:grid;grid-template-columns:1fr;width:min(224px,66vw);gap:2px;background:#fff;box-shadow:0 8px 30px #15275d26;border:1px solid #e6ecfa;border-radius:16px;padding:5px}
+ #app .pm-bar .pm-options button{display:block;width:100%;height:auto;min-height:44px;background:white;color:var(--ink);font:650 14px system-ui;text-align:left;border:none;border-radius:11px;padding:8px 12px;box-shadow:none}
+ #app .pm-bar .pm-options button:is(:hover,[aria-pressed=true]){background:#edf1ff;color:#2345d9}
+ #app .pm-bar .pm-options button:disabled{opacity:.5}
+ #app .n2pm-navigation .pm-back{justify-self:start;margin:-3px 6px 0;background:none;color:#2146d2;font-size:12px;border:0;padding:4px;min-height:30px}
+ #app .n2pm-navigation .n2pm-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px}
+ #app.mobile-planning-active .n2pm-navigation .n2pm-day{border:none;background:none;box-shadow:none;border-radius:18px;color:var(--ink);height:68px;min-height:44px;padding:0;gap:6px;transition:height .19s ease,gap .19s}
+ #app .n2pm-navigation .n2pm-day span{font-size:11px;color:#52637d;line-height:14px}
+ #app .n2pm-navigation .n2pm-day strong{font-size:18px}
+ #app.mobile-planning-active .n2pm-navigation .n2pm-day.today:not(.selected){color:var(--accent);box-shadow:inset 0 0 0 1.5px #b4c6ff}
+ #app.mobile-planning-active .n2pm-navigation .n2pm-day.selected{background:linear-gradient(150deg,#355fff,#1837e7);color:white;box-shadow:0 4px 8px #1837e723}
+ #app .n2pm-navigation .n2pm-day.selected span{color:white}
+ [data-mark]{height:4px;width:15px;border-radius:9px}
+ [data-mark=g]{background:#669fff}
+ [data-mark=b]{background:#2242df}
+ [data-mark=split]{background:linear-gradient(90deg,#8453dd 43%,transparent 43% 57%,#8453dd 57%)}
+ [data-mark=rest]{background:#9daac0;width:5px;height:5px}
+ [data-mark=leave]{background:#00946c;width:8px;height:5px}
+ [data-mark=unavailable]{border:1px solid #8494ac}
+ .n2pm-day.selected [data-mark]:not([data-mark=""],[data-mark=unknown]){background:white}
+ #app.mobile-planning-active .pm-small.n2pm-navigation .n2pm-day{height:44px;gap:0}
+ #app .pm-small .n2pm-day :is(span,i){display:none}
+ #app .pm-small .pm-back{display:none}
+ #app .pm-focus{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:6px;text-align:left;color:white;border:0;border-radius:18px;padding:15px 18px;background:linear-gradient(117deg,#234df5,#132fbf)}
+ .pm-focus:after{content:'';position:absolute;inset:0 0 0 56%;z-index:-1;background:repeating-radial-gradient(ellipse at 115% 140%,transparent 0 9px,#91d9ff44 10px,transparent 11px 15px);mask-image:linear-gradient(90deg,transparent,#000)}
+ .pm-focus span{font-size:13px;font-weight:650}
+ .pm-focus span:first-letter{text-transform:uppercase}
+ .pm-focus b{float:right;font-size:20px;line-height:14px}
+ .pm-focus strong{font-size:clamp(21px,6.6vw,29px);font-weight:780;letter-spacing:-.6px;line-height:1.15;text-wrap:balance}
+ .pm-focus small{font-size:12px;color:#edf4ff;font-weight:550}
+}
+@media(max-width:355px){.pm-date{gap:4px;padding-left:2px}.pm-bar .pm-view summary{padding:0 8px}.pm-bar summary{min-width:36px}}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+ .pm-options,.pm-focus,.n2pm-day.selected{animation:pm-in .18s ease-out}
+ @keyframes pm-in{from{opacity:.6;transform:translateY(3px)}}
+}
+@media(max-width:760px){
+ .n2pm-day.pm-changed{position:relative}
+ .n2pm-day.pm-changed:after{content:'';position:absolute;top:3px;right:2px;width:7px;height:7px;border-radius:50%;background:#ff8400;border:1px solid white}
+}
