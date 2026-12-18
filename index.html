@@ -41,21 +41,41 @@
 <script defer src="./nethor-flow.js?v=20261216-45"></script>
 <style>
 #app:has(> .startup){min-height:100dvh}
-  #app > .startup{position:fixed;inset:0;z-index:9999;background:#101f40!important;display:flex!important;align-items:center;justify-content:center;min-height:100dvh;margin:0!important;padding:0!important}
-  #app > .startup > :not(.nethor-mobile-loader){display:none!important}
-  .nethor-mobile-loader{display:grid;place-items:center;width:100%;height:100%;background:#101f40}
-  .nethor-loader-mark{width:152px;height:152px;border-radius:34px;background:#0c1934;display:grid;grid-template-columns:repeat(2,36px);grid-template-rows:repeat(2,36px);gap:14px;place-content:center;transform:scale(1)}
-  .nethor-loader-mark i{display:block;width:36px;height:36px;border-radius:8px;transform:rotate(-8deg);animation:nethor-light 1.6s ease-in-out infinite}
-  .nethor-loader-mark i:nth-child(1){background:#c1d5fa;animation-delay:0s}
-  .nethor-loader-mark i:nth-child(2){background:#72a3f3;animation-delay:.4s}
-  .nethor-loader-mark i:nth-child(3){background:#82adeb;animation-delay:1.2s}
-  .nethor-loader-mark i:nth-child(4){background:#fff;animation-delay:.8s}
-  @keyframes nethor-light{0%,100%{opacity:.4;transform:rotate(-8deg) scale(.88)}50%{opacity:1;transform:rotate(-8deg) scale(1.08)}}
-  @media(prefers-reduced-motion:reduce){.nethor-loader-mark i{animation:none;opacity:1}}
+  #app > .startup{
+    position:fixed;inset:0;z-index:9999;min-height:100vh;min-height:100dvh;
+    display:grid;place-items:center;overflow:hidden;margin:0;padding:0;
+    background:#101f3e;
+    background:radial-gradient(ellipse at 50% 49%,#478bff40,transparent 58%),
+               linear-gradient(112deg,#101f3e 0%,#133777 65%,#154aa6);
+  }
+  .nethor-mobile-loader{
+    position:relative;width:clamp(88px,33vmin,152px);aspect-ratio:1;
+    border-radius:21.875%;box-shadow:0 18px 46px #06183852,0 0 0 1px #ffffff24;
+  }
+  .nethor-loader-mark{display:block;width:100%;height:100%}
+  @media(prefers-reduced-motion:no-preference){
+    .nethor-mobile-loader{animation:nethor-arrive 480ms cubic-bezier(.2,.8,.25,1) both}
+    .nethor-loader-mark g rect{
+      transform-box:fill-box;transform-origin:center;
+      animation:nethor-assemble 420ms cubic-bezier(.18,.8,.25,1) var(--delay) both,
+                nethor-breathe 2.2s ease-in-out calc(650ms + var(--wave)) infinite;
+    }
+    .nethor-loader-mark g rect:nth-child(1){--x:-12px;--y:-12px;--delay:0ms;--wave:0ms}
+    .nethor-loader-mark g rect:nth-child(2){--x:12px;--y:-12px;--delay:45ms;--wave:120ms}
+    .nethor-loader-mark g rect:nth-child(3){--x:-12px;--y:12px;--delay:135ms;--wave:360ms}
+    .nethor-loader-mark g rect:nth-child(4){--x:12px;--y:12px;--delay:90ms;--wave:240ms}
+    @keyframes nethor-arrive{from{transform:translateY(7px) scale(.93)}to{transform:none}}
+    @keyframes nethor-assemble{
+      from{transform:translate(var(--x),var(--y)) scale(.72);opacity:.55}
+      76%{transform:scale(1.035);opacity:1}
+      to{transform:none;opacity:1}
+    }
+    @keyframes nethor-breathe{0%,44%,100%{opacity:1}22%{opacity:.68}}
+  }
 </style>
 </head>
 <body>
-<div id="app" role="main"><div class="startup"><span class="start-logo" aria-hidden="true"><img src="./assets/icon.svg" width="52" height="52" alt=""></span><strong>NETHOR</strong><p>Ouverture sécurisée de votre espace planning…</p><div class="nethor-mobile-loader" role="status" aria-label="Chargement de NETHOR"><div class="nethor-loader-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div></div>
+<div id="app" role="main"><div class="startup"><div class="nethor-mobile-loader" role="status" aria-label="Chargement de NETHOR"><svg class="nethor-loader-mark" aria-hidden="true" focusable="false" width="144" height="144" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#101f3e"/><g transform="rotate(-12 96 96)"><rect x="48" y="44" width="40" height="40" rx="10" fill="#c7daff"/><rect x="102" y="44" width="40" height="40" rx="10" fill="#6d9cf2"/><rect x="48" y="98" width="40" height="40" rx="10" fill="#81adee"/><rect x="102" y="98" width="40" height="40" rx="10" fill="#fff"/></g></svg></div></div></div>
 <noscript>L'application NETHOR nécessite JavaScript.</noscript>
 </body>
 </html>
