@@ -854,3 +854,150 @@
  #app .b3 .b3-period .b3-today{padding:0 5px}
  #app .b3 .b3-date{font-size:11.5px;gap:1px}
 }
+
+/* Espace ordinateur et PWA installée. Les écrans de démarrage gardent leur propre style. */
+@media(max-width:760px){.desktop-rail-toggle{display:none}}
+@media(min-width:761px){
+ #app :is(.app,.login-page){
+  --ink:#112345;--blue:#1557d5;--mist:#f1f5fc;--line:#dfe7f3;--dim:#516684;
+  --ocean:linear-gradient(112deg,#101f3e 0%,#133777 65%,#154aa6);
+  --lift:0 4px 18px #1235660a;
+  background:var(--mist);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
+ }
+ #app .app :is(input,select,textarea,button){font-family:inherit}
+ #app .app :is(input,select,textarea,button,a):focus-visible{outline:3px solid #78abfa;outline-offset:2px}
+ #app .login-page .login-brandpanel{background:radial-gradient(ellipse at 115% 10%,#73ceff58,transparent 58%),var(--ocean)}
+ #app .login-brandpanel h1{letter-spacing:-.04em;line-height:1.08}
+ #app .login-main .login-card{width:min(458px,100%);background:white;border:1px solid var(--line);border-radius:26px;padding:clamp(24px,3vw,42px);box-shadow:0 16px 55px #18396512}
+ #app .login-card input:not([type=checkbox]){min-height:46px;border-radius:12px;background:#f8faff}
+ #app .login-card .btn.primary{min-height:46px}
+ #app .app.rail-hidden #sidebar{display:none}
+ #app #sidebar{flex:0 0 clamp(224px,18vw,268px);min-width:0;height:100dvh;background:white;color:var(--ink);padding:0 14px 14px;border-right:1px solid var(--line);overflow:auto;scrollbar-width:thin;scrollbar-color:#cddbf1 transparent}
+ #app #sidebar>*{flex-shrink:0}
+ #app #sidebar .brand{min-height:74px;padding:0 9px;gap:12px;color:var(--ink);border-bottom:1px solid var(--line);margin-bottom:20px}
+ #app #sidebar .brand strong{font-size:19px;letter-spacing:1.1px}
+ #app #sidebar .brand small{font-size:12px;color:var(--dim);margin-top:2px}
+ #app #sidebar .nav-caption,#app #sidebar .side-info,#app #sidebar .drawer-signout,#app .live-bottom{display:none}
+ #app #sidebar nav{gap:5px;margin-bottom:16px}
+ #app #sidebar .nav-item{min-height:49px;gap:11px;padding:7px 10px;border:0;border-radius:15px;font-size:14px;color:#294361;font-weight:600}
+ #app #sidebar .nav-icon-wrap{width:34px;height:34px;border-radius:11px;border:0;color:#2156bc;background:#edf4ff}
+ #app #sidebar .nav-item:hover{background:#f1f6ff}
+ #app #sidebar .nav-item.active{color:#fff;background:var(--blue);box-shadow:0 4px 12px #1659cb24}
+ #app #sidebar .active .nav-icon-wrap{color:white;background:#ffffff24}
+ #app #sidebar .nethor-sync-side{background:#122c58;border:0;border-radius:16px;margin:0 0 14px}
+ #app #sidebar .drawer-account{display:flex;align-items:center;gap:10px;padding:16px 6px 2px;border-top:1px solid var(--line)}
+ #app #sidebar .drawer-account div{min-width:0;font-size:14px;overflow-wrap:anywhere}
+ #app #sidebar .drawer-account small{display:block;color:var(--dim);font-size:12px;margin-top:3px}
+ #app #sidebar .drawer-initials{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#e5efff;color:#124ba7;font-weight:750;font-size:14px}
+ #app .app .topbar{background:var(--ocean);height:74px;min-height:74px;padding:0 clamp(18px,2.4vw,36px);color:white;gap:12px;border:0;box-shadow:0 4px 16px #16346911}
+ #app .app .top-left{min-width:0;gap:12px}
+ #app .app .topbar :is(.nethor-header-titles,.nethor-desktop-titles){min-width:0}
+ #app .app .topbar .breadcrumb{align-items:center;gap:11px;color:white;font-size:15px}
+ #app .app .topbar .nethor-desktop-name{color:#fff;letter-spacing:1.3px;font-size:16px}
+ #app .app .topbar .sep{color:#a7c7fd;margin:0}
+ #app .app .topbar #breadPage{color:#eaf1ff;min-width:0}
+ #app .app .topbar .nethor-header-logo{width:35px;height:35px;border-radius:10px}
+ #app .app .top-actions{gap:12px;flex:none}
+ #app .app .live-account{display:none}
+ #app .rail-hidden .live-account{display:block;color:white;font-size:13px}
+ #app .app .desktop-rail-toggle,#app .app .logout-btn{display:grid;place-items:center;flex:none;height:40px;color:white;background:#ffffff12;border:1px solid #ffffff36;border-radius:13px}
+ #app .app .desktop-rail-toggle{width:40px}
+ #app .app .logout-btn{padding:0 15px;font-size:12px;font-weight:600}
+ #app .app :is(.logout-btn,.desktop-rail-toggle):hover{background:#ffffff29}
+ #app .app .topbar #connectionStatus{border:0;background:#08275d66;color:#c0f6e5;letter-spacing:.04em}
+ #app .app .topbar #connectionStatus[data-online=false]{color:#ffe0a6}
+ #app #screen{padding:clamp(18px,2.2vw,34px);min-width:0}
+ #app #screen :is(h1,h2,.card-title){letter-spacing:-.025em}
+ #app #screen :is(.eyebrow,.n2dash-overline,.n2h-overline){font-size:11px;letter-spacing:.09em;color:#3c6198}
+ #app #screen :is(.card,.live-stat,.live-pane,.n2dash-section,.n2dash-kpi,.n2settings-group,.n2settings-detail-card,.n2accounts-user,.n2accounts-form,.n2sync-card,.n2hist-month,.n2promo-card,.n2promo-metric,.n2import-guide,.n2py-month,.n2-agenda,.n2h-card){
+   border:1px solid var(--line);border-radius:19px;box-shadow:var(--lift)
+ }
+ #app .app :is(.btn,.icon-btn,.n2settings-back,.n2hist-reset,.n2accounts-edit,.n2accounts-refresh,.n2promo-refresh){border-radius:11px}
+ #app :is(.app,.login-page) .btn.primary{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 3px 8px #12469617}
+ #app :is(.app,.login-page) .btn.primary:hover:not(:disabled){background:#1049b6}
+ #app .app :is(.n2dash-modal,.n2-planedit-dialog,.n2import-confirm-body,.n2-link-panel){border-radius:22px;box-shadow:0 20px 70px #081e4933}
+ #app .app :is(.n2dash-overlay,.n2-planedit-backdrop){background:#07183673;backdrop-filter:blur(4px)}
+ #app .app :is(.n2accounts-search,.n2hist-search,.n2accounts-field,.n2settings-detail-card,.n2-agenda-search) :is(input,select){border-radius:12px;border-color:#cfdbed}
+ #app #screen :is(.n2settings-entry-icon,.n2settings-group-icon,.n2accounts-avatar,.n2hist-month-icon,.n2promo-item-icon,.n2dash-avatar){background:#eaf2ff;color:#1852b9;border-radius:12px}
+ #app #screen :is(.n2settings-link,.n2hist-entry,.n2accounts-user,.n2dash-person,.n2dash-sync-button,.n2promo-item):hover{background-color:#f3f7ff;border-color:#bcd3fa}
+ #app #screen :is(.n2accounts-tab.is-active,.n2sync-period.active,.segmented .selected,.n2dash-person-tabs button.active){background:var(--blue);color:white;border-color:var(--blue)}
+ #app #screen .live-import-drop{background:#f7faff;border-radius:19px;border-color:#91b5ed}
+ #app #screen .live-import-drop.dragging{background:#dcecff;border-color:var(--blue)}
+ #app #screen .n2dash-manager .n2dash-kpi:first-child{background:var(--ocean);border-color:transparent}
+ #app #screen .n2dash-manager .n2dash-kpi:first-child :is(strong,small,span){color:white}
+ #app #screen .n2dash-kpi small{font-size:12px}
+ #app #screen .n2dash-kpi span{font-size:11px}
+ #app #screen .n2dash-section-head h2{font-size:17px}
+ #app #screen .n2dash-person{border-radius:14px}
+
+ /* Agenda partagé et calendrier annuel */
+ #app #screen .n2-agenda-top{padding:20px 22px 16px}
+ #app #screen .n2-agenda-top h2{font-size:19px;color:var(--ink)}
+ #app #screen .n2-agenda-top p{font-size:12px;color:var(--dim)}
+ #app #screen .n2-agenda-tabs{width:min(440px,calc(100% - 40px));border-radius:16px;background:#edf3fd;border:0;padding:4px}
+ #app #screen .n2-agenda-tabs button{border-radius:12px;font-size:13px}
+ #app #screen .n2-agenda-tabs button.active{background:var(--blue);box-shadow:0 3px 8px #12469624}
+ #app #screen .n2-agenda-nav button,#app #screen .n2py-controls button{border-radius:11px}
+ #app #screen .n2-agenda-week-table thead th{background:#edf4ff;color:#284775;font-size:12px}
+ #app #screen .n2-agenda-week-table thead small{color:#536987;font-size:11px}
+ #app #screen .n2-agenda-week-table tr>:first-child,#app #screen .n2-agenda-day-person{position:sticky;left:0;z-index:2;box-shadow:1px 0 #e0e8f4}
+ #app #screen .n2-agenda-week-table tbody tr>:first-child,#app #screen .n2-agenda-day-person{background:#fff}
+ #app #screen .n2-agenda-week-table tbody tr:hover>:first-child,#app #screen .n2-agenda-day-row:hover .n2-agenda-day-person{background:#eff5ff}
+ #app #screen .n2-agenda-week-table td{font-variant-numeric:tabular-nums}
+ #app.desktop-year-active #screen .n2py-month-head{padding:9px 12px;background:#edf4ff;color:var(--ink);border-radius:14px}
+ #app.desktop-year-active #screen .n2py-day:focus-visible{outline-offset:0}
+ /* Accueil personnel : sept jours restent visibles et cliquables */
+ #app.staff-desktop-layout #screen .n2h-dashboard{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto;gap:18px;height:auto;overflow:visible}
+ #app.staff-desktop-layout #screen .n2h-today{display:grid;align-content:center;gap:12px;min-width:0;background:radial-gradient(ellipse at 115% -45%,#57baff70,transparent 65%),var(--ocean);color:white;border-radius:22px;padding:24px;box-shadow:0 8px 20px #134ea322}
+ #app #screen :is(.n2h-today-top,.n2h-today-bottom,.n2h-app-state,.n2h-activity-head){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ #app #screen :is(.n2h-today-top,.n2h-today-bottom){justify-content:space-between;font-size:12px}
+ #app #screen .n2h-today-top{font-weight:700;letter-spacing:.04em}
+ #app #screen .n2h-today-tag{background:#ffffff1a;border-radius:50px;padding:6px 10px;font-size:10px}
+ #app #screen .n2h-today-hours{font-size:clamp(25px,2.4vw,36px);line-height:1.13;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #app #screen .n2h-clock:not(:empty){display:grid;gap:10px;font-size:14px}
+ #app #screen .n2h-clock:empty{display:none}
+ #app #screen .n2h-clock progress{width:100%;height:6px;accent-color:#a6e2ff}
+ #app #screen :is(.n2h-today-open,.n2h-week-link,.n2h-update){background:white;border:0;color:#1146a3;border-radius:24px;font-size:13px;font-weight:650;padding:11px 16px}
+ #app #screen :is(.n2h-week-link,.n2h-update){background:#eaf2ff}
+ #app #screen :is(.n2h-today-open,.n2h-week-link,.n2h-update):hover{background:#d4e6ff}
+ #app #screen .n2h-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ #app #screen .n2h-kpi{padding:18px;display:grid;align-content:center;gap:12px;border:1px solid var(--line);border-radius:20px;background:white;box-shadow:var(--lift);overflow-wrap:anywhere}
+ #app #screen .n2h-kpi:last-child{background:#e3eeff;color:#124ba7}
+ #app #screen .n2h-kpi-label{font-size:11px;font-weight:700;color:var(--dim)}
+ #app #screen .n2h-kpi strong{font-size:clamp(21px,1.75vw,28px);letter-spacing:-.03em}
+ #app #screen .n2h-kpi small{font-size:13px;line-height:1.5;color:var(--dim)}
+ #app.staff-desktop-layout #screen .n2h-day{text-align:left;color:var(--ink);min-width:0}
+ #app.staff-desktop-layout #screen .n2h-day:hover{background:#e4efff;border-color:#95b9f4}
+ #app #screen .n2h-bottom-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ #app #screen .n2h-activity{grid-column:1/-1;padding:8px 4px;color:var(--dim);font-size:13px;line-height:1.55}
+ #app #screen .n2h-activity-head h2{margin:0;color:var(--ink)}
+ #app #screen .n2h-activity p{margin:6px 0}
+ #app #screen .n2h-app-state{font-size:12px}
+ #app #screen .n2h-app-state [data-online=false]{color:#a03927}
+}
+@media(min-width:761px) and (max-width:1180px){
+ #app #sidebar{flex-basis:204px;padding-inline:10px}
+ #app #sidebar .nav-item{font-size:13px;gap:8px;padding-inline:8px}
+ #app.staff-desktop-layout #screen .n2h-dashboard{grid-template-columns:minmax(0,1fr)}
+ #app #screen .n2h-kpi{gap:6px;padding:15px}
+ #app.staff-desktop-layout #screen .n2h-days{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+ #app .app .top-actions{gap:8px}
+ #app .app .topbar .nethor-desktop-name,#app .app .topbar .sep{display:none}
+ #app .app .topbar .top-left{gap:8px}
+ #app #screen .n2-agenda-toolbar{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+ #app #screen .n2-agenda-toolbar>*{flex:1 1 175px;min-width:0}
+ #app #screen .n2-agenda-toolbar .n2-agenda-nav{flex-basis:265px}
+}
+@media(min-width:761px) and (max-width:940px){
+ #app .app .topbar{padding:0 13px}
+ #app .app .topbar .live-account{display:none}
+ #app #screen .n2h-bottom-grid,#app.desktop-year-active #screen .n2py-grid,#app #screen .n2settings-grid{grid-template-columns:1fr}
+ #app #screen .page-header{flex-wrap:wrap}
+ #app #screen .n2dash-manager .n2dash-topline{flex-wrap:wrap}
+ #app #screen .n2-agenda-top{flex-wrap:wrap}
+}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ #app .app :is(.n2h-day,.n2dash-person,.n2settings-link,.n2-agenda-tabs button,.desktop-rail-toggle,.logout-btn){transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease}
+ #app .app :is(.n2dash-modal,.n2-planedit-dialog){animation:desk-open .18s ease-out}
+ @keyframes desk-open{from{opacity:.6;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

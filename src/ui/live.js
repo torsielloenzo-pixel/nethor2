@@ -224,9 +224,25 @@ function renderLogin(message=''){
   document.title='NETHOR · Connexion';
   ROOT.innerHTML='<div class="login-page"><section class="login-brandpanel"><div class="login-brand"><img class="nethor-login-logo" src="./assets/icon.svg" width="50" height="50" alt=""><span>NETHOR<small>PLANNING · LE THOR</small></span></div><div><h1>Le planning, plus clair. L’équipe, mieux organisée.</h1><p>Votre espace de travail sécurisé pour consulter les horaires, contrôler les anomalies et gérer les importations autorisées.</p></div><footer>Application interne — accès réservé aux comptes habilités</footer></section><div class="login-main"><form class="login-card" id="loginForm" autocomplete="on"><div class="eyebrow">ESPACE PROFESSIONNEL</div><h2>Connexion</h2><p>Connectez-vous avec votre adresse e-mail ou votre identifiant NETHOR habituel.</p><label for="loginEmail">Identifiant ou adresse e-mail</label><input type="text" id="loginEmail" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Identifiant ou adresse e-mail"><label for="loginPassword">Mot de passe</label><input type="password" id="loginPassword" required autocomplete="current-password"><div id="authMessage" class="form-error" role="alert" '+(message?'':'hidden')+'>'+escapeHtml(message)+'</div><button type="submit" class="btn primary" id="loginSubmit">Se connecter</button><button type="button" class="n2sec-forgot" data-action="forgot-password">Mot de passe oublié ?</button><div class="form-note">Aucun nouveau compte n’est créé ici. La désactivation et les autorisations sont vérifiées côté serveur.</div></form></div></div>';
 }
+function fillDrawerAccount(drawer){
+    const account=drawer.querySelector('.drawer-account');
+    const name=String(state.profile.display_name||'').trim();
+    account.querySelector('strong').textContent=name||'Mon compte';
+    account.querySelector('small').textContent=listRole(state.profile.role);
+    account.querySelector('.drawer-initials').textContent=name.split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase()||'N';
+}
 function renderShell(){
   ROOT.classList.toggle('staff-desktop-layout',isStaffDesktop());
-  ROOT.innerHTML='<div class="app"><button id="sidebarBackdrop" type="button" class="mobile-drawer-backdrop" aria-label="Fermer le menu"></button><aside class="sidebar live-sidebar" id="sidebar"><div class="brand"><img class="nethor-sidebar-logo" src="./assets/icon.svg" width="43" height="43" alt=""><span class="nethor-sidebar-labels"><span class="nethor-sidebar-desktop"><strong>NETHOR</strong><small>Planning</small></span><span class="nethor-sidebar-mobile"><strong>NETHOR</strong><small>Netto Le Thor</small></span></span><button type="button" class="drawer-close" aria-label="Fermer la navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="nav-caption">VOTRE ESPACE</p><nav aria-label="Navigation">'+Object.entries(TITLES).filter(([key])=>canNavigate(key,state.profile,true)||(key==='promo'&&state.profile?.role==='admin')).map(([key,name])=>'<button type="button" class="nav-item" data-page="'+key+'" data-nav="'+key+'"'+(canNavigate(key,state.profile,smallScreen())?'':' hidden style="display:none"')+'>'+navIcon(smallScreen()&&key==='anomalies'?'sync':key)+(smallScreen()&&key==='anomalies'?'NethorSync':name)+'</button>').join('')+'</nav><div class="side-bottom"><div class="drawer-account"><span class="drawer-initials" aria-hidden="true"></span><div><strong></strong><small></small></div></div><div class="side-info"><span class="status-dot"></span> Connecté à NETHOR<small>Accès contrôlé par Supabase</small></div><button type="button" class="nav-item drawer-signout" data-action="logout">'+navIcon('logout')+'Déconnexion</button></div></aside><div class="workspace live-workspace"><header class="topbar"><div class="top-left"><button type="button" class="mobile-brand" id="mobileMenu" aria-label="Ouvrir la navigation" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h13M3 18h18"/></svg></button><img class="nethor-header-logo" src="./assets/icon.svg" width="32" height="32" alt=""><div class="nethor-header-titles"><div class="nethor-desktop-titles"><span class="breadcrumb"><strong class="nethor-desktop-name">NETHOR</strong><span class="sep">/</span><span id="breadPage">Accueil</span></span></div><div class="nethor-mobile-titles"><strong>NETHOR</strong><span id="mobileCurrentPage">Accueil</span></div></div></div><button type="button" class="n2notif-button" id="planningNotificationButton" data-action="notifications-toggle" aria-label="Notifications de planning" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="n2notif-badge" id="planningNotificationBadge" hidden></span></button><div class="top-actions"><span class="live-tag" id="connectionStatus" data-online="true">● EN LIGNE</span><span class="live-account" id="liveName"></span><button type="button" class="logout-btn" data-action="logout">Déconnexion</button></div></header><section class="n2notif-panel" id="planningNotificationPanel" hidden aria-label="Notifications de planning"></section><section class="n2ph-panel" id="personalPlanningHistoryPanel" hidden aria-label="Historique personnel du planning"></section><main id="screen" tabindex="-1" aria-live="polite"></main><footer class="live-bottom"><span>NETHOR 2 · Application officielle</span><span>Comptes et planning reliés à Supabase</span></footer></div></div><nav class="live-navigator '+(canViewTeam(state.profile)?'nav-count-4':'nav-count-3')+'" aria-label="Navigation rapide"><button type="button" data-page="home">'+navIcon('home')+'<span class="nav-label">Accueil</span></button><button type="button" data-page="planning">'+navIcon('planning')+'<span class="nav-label">Planning</span></button><button type="button" data-page="anomalies">'+navIcon(smallScreen()?'sync':'anomalies')+'<span class="nav-label">'+(smallScreen()?'NethorSync':'Alertes')+'</span></button>'+(canViewTeam(state.profile)?'<button type="button" data-page="team">'+navIcon('team')+'<span class="nav-label">Équipe</span></button>':'')+'</nav>';
+  ROOT.innerHTML='<div class="app"><button id="sidebarBackdrop" type="button" class="mobile-drawer-backdrop" aria-label="Fermer le menu"></button><aside class="sidebar live-sidebar" id="sidebar"><div class="brand"><img class="nethor-sidebar-logo" src="./assets/icon.svg" width="43" height="43" alt=""><span class="nethor-sidebar-labels"><span class="nethor-sidebar-desktop"><strong>NETHOR</strong><small>Planning</small></span><span class="nethor-sidebar-mobile"><strong>NETHOR</strong><small>Netto Le Thor</small></span></span><button type="button" class="drawer-close" aria-label="Fermer la navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="nav-caption">VOTRE ESPACE</p><nav aria-label="Navigation">'+Object.entries(TITLES).filter(([key])=>canNavigate(key,state.profile,true)||(key==='promo'&&state.profile?.role==='admin')).map(([key,name])=>'<button type="button" class="nav-item" data-page="'+key+'" data-nav="'+key+'"'+(canNavigate(key,state.profile,smallScreen())?'':' hidden style="display:none"')+'>'+navIcon(smallScreen()&&key==='anomalies'?'sync':key)+(smallScreen()&&key==='anomalies'?'NethorSync':name)+'</button>').join('')+'</nav><div class="side-bottom"><div class="drawer-account"><span class="drawer-initials" aria-hidden="true"></span><div><strong></strong><small></small></div></div><div class="side-info"><span class="status-dot"></span> Connecté à NETHOR<small>Accès contrôlé par Supabase</small></div><button type="button" class="nav-item drawer-signout" data-action="logout">'+navIcon('logout')+'Déconnexion</button></div></aside><div class="workspace live-workspace"><header class="topbar"><div class="top-left"><button type="button" class="desktop-rail-toggle" aria-label="Masquer le menu latéral" aria-expanded="true" aria-controls="sidebar" title="Masquer le menu latéral"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="mobile-brand" id="mobileMenu" aria-label="Ouvrir la navigation" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h13M3 18h18"/></svg></button><img class="nethor-header-logo" src="./assets/icon.svg" width="32" height="32" alt=""><div class="nethor-header-titles"><div class="nethor-desktop-titles"><span class="breadcrumb"><strong class="nethor-desktop-name">NETHOR</strong><span class="sep">/</span><span id="breadPage">Accueil</span></span></div><div class="nethor-mobile-titles"><strong>NETHOR</strong><span id="mobileCurrentPage">Accueil</span></div></div></div><button type="button" class="n2notif-button" id="planningNotificationButton" data-action="notifications-toggle" aria-label="Notifications de planning" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="n2notif-badge" id="planningNotificationBadge" hidden></span></button><div class="top-actions"><span class="live-tag" id="connectionStatus" data-online="true">● EN LIGNE</span><span class="live-account" id="liveName"></span><button type="button" class="logout-btn" data-action="logout">Déconnexion</button></div></header><section class="n2notif-panel" id="planningNotificationPanel" hidden aria-label="Notifications de planning"></section><section class="n2ph-panel" id="personalPlanningHistoryPanel" hidden aria-label="Historique personnel du planning"></section><main id="screen" tabindex="-1" aria-live="polite"></main><footer class="live-bottom"><span>NETHOR 2 · Application officielle</span><span>Comptes et planning reliés à Supabase</span></footer></div></div><nav class="live-navigator '+(canViewTeam(state.profile)?'nav-count-4':'nav-count-3')+'" aria-label="Navigation rapide"><button type="button" data-page="home">'+navIcon('home')+'<span class="nav-label">Accueil</span></button><button type="button" data-page="planning">'+navIcon('planning')+'<span class="nav-label">Planning</span></button><button type="button" data-page="anomalies">'+navIcon(smallScreen()?'sync':'anomalies')+'<span class="nav-label">'+(smallScreen()?'NethorSync':'Alertes')+'</span></button>'+(canViewTeam(state.profile)?'<button type="button" data-page="team">'+navIcon('team')+'<span class="nav-label">Équipe</span></button>':'')+'</nav>';
+  fillDrawerAccount(ROOT.querySelector('#sidebar'));
+  const toggle=ROOT.querySelector('.desktop-rail-toggle');
+  toggle.addEventListener('click',()=>{
+    if(smallScreen())return;
+    const collapsed=toggle.closest('.app').classList.toggle('rail-hidden');
+    toggle.setAttribute('aria-expanded',String(!collapsed));
+    toggle.title=collapsed?'Afficher le menu latéral':'Masquer le menu latéral';
+    toggle.setAttribute('aria-label',toggle.title);
+  });
   ROOT.querySelector('#liveName').textContent=state.profile.display_name||listRole(state.profile.role);
   ROOT.querySelectorAll('[data-nav="import"],[data-nav="history"]').forEach(el=>{
     if(el.dataset.nav==='import'&&state.access!=='manage')el.hidden=true;
@@ -848,7 +864,7 @@ function activityMarkup(row){
     (elapsed&&elapsed<total?'<progress aria-label="Temps planifié écoulé, hors coupures" max="'+total+'" value="'+elapsed+'"></progress>':'');
 }
 function refreshHomeClock(){
-  if(!smallScreen()||!state.user||state.page!=='home'||document.hidden||state.personal.loading)return;
+  if(!state.user||!isMobileHome()||state.page!=='home'||document.hidden||state.personal.loading)return;
   const el=ROOT.querySelector('.n2h-clock');
   if(!el)return;
   const today=dateInParis();
@@ -898,17 +914,17 @@ function mobileOverviewPage(){
   const todayRow=days.find(row=>row.date===today);
   const todayWork=ready&&todayRow?.kind==='work';
   const todayHours=todayWork?mobileOverviewHours(todayRow.ranges):
-    !ready?'Chargement…':smallScreen()&&todayRow?.kind==='unlinked'?'Compte non associé':todayRow?.kind==='leave'?'En congé':todayRow?.kind==='rest'?'Repos':
+    !ready?'Chargement…':todayRow?.kind==='unlinked'?'Compte non associé':todayRow?.kind==='leave'?'En congé':todayRow?.kind==='rest'?'Repos':
     snapshot.weeksError?'Planning indisponible':'Aucun horaire publié';
   const todayDuration=todayWork?hours(todayRow.hours):'';
-  const nextWork=smallScreen()?data?.nextWork:days.find(row=>row.kind==='work'&&row.date>today);
+  const nextWork=data?.nextWork;
   const nextWorkDate=nextWork?mobileOverviewDate(nextWork.date,false):'Non déterminé';
   const nextWorkHours=nextWork?mobileOverviewHours(nextWork.ranges):'Selon les plannings publiés';
   const knownDays=days.filter(row=>row.kind==='work');
   const totalHours=knownDays.reduce((sum,row)=>sum+(Number(row.hours)||0),0);
   const covered=days.filter(row=>['work','rest','leave'].includes(row.kind)).length;
-  const summaryHours=!ready?'…':snapshot.weeksError||(smallScreen()&&!covered)?'—':hours(totalHours);
-  const summaryCaption=smallScreen()&&ready&&covered<7?(covered?'Total partiel · '+covered+'/7 jours':'Horaires indisponibles'):'Heures planifiées';
+  const summaryHours=!ready?'…':snapshot.weeksError||!covered?'—':hours(totalHours);
+  const summaryCaption=ready&&covered<7?(covered?'Total partiel · '+covered+'/7 jours':'Horaires indisponibles'):'Heures planifiées';
   const dataCaption=linked?'Selon les plannings accessibles':'Compte non associé au planning';
   const homeFreshAt=Math.max(Number(state.planningLoadedAt)||0,Number(state.personal.loadedAt)||0);
   const homeFreshness=homeFreshAt?'Vérifié à '+new Date(homeFreshAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Planning non vérifié';
@@ -918,12 +934,12 @@ function mobileOverviewPage(){
     '<section class="n2h-today" aria-label="Mes horaires aujourd’hui">'+
       '<div class="n2h-today-top"><span>MES HORAIRES AUJOURD’HUI</span><span class="n2h-today-tag">'+(todayWork?'AU PLANNING':ready?'INFORMATION':'CHARGEMENT')+'</span></div>'+
       '<strong class="n2h-today-hours">'+escapeHtml(todayHours)+'</strong>'+
-      (smallScreen()?'<div class="n2h-clock">'+activityMarkup(todayRow)+'</div>':'')+
+      '<div class="n2h-clock">'+activityMarkup(todayRow)+'</div>'+
       '<div class="n2h-today-bottom"><span>'+escapeHtml(todayDuration?todayDuration+' prévues':dataCaption)+'</span><button type="button" class="n2h-today-open" data-home-planning-date="'+escapeHtml(today)+'">Voir la journée <span aria-hidden="true">›</span></button></div>'+
     '</section>'+
     '<div class="n2h-kpis">'+
       '<section class="n2h-kpi"><span class="n2h-kpi-label">7 PROCHAINS JOURS</span><strong>'+escapeHtml(summaryHours)+'</strong><small>'+escapeHtml(summaryCaption)+'</small></section>'+
-      '<section class="n2h-kpi"><span class="n2h-kpi-label">'+(smallScreen()?'PROCHAIN JOUR PLANIFIÉ':'PROCHAINS HORAIRES')+'</span><strong>'+escapeHtml(ready?nextWorkDate:'…')+'</strong><small>'+escapeHtml(ready?nextWorkHours:'Chargement…')+'</small></section>'+
+      '<section class="n2h-kpi"><span class="n2h-kpi-label">PROCHAIN JOUR PLANIFIÉ</span><strong>'+escapeHtml(ready?nextWorkDate:'…')+'</strong><small>'+escapeHtml(ready?nextWorkHours:'Chargement…')+'</small></section>'+
     '</div>'+
     '<section class="n2h-card n2h-schedule" aria-label="Mes horaires">'+
       '<div class="n2h-heading"><div>'+navIcon('planning')+'<h2>Mes 7 prochains jours</h2></div><button type="button" class="n2h-week-link" data-home-planning-week>Planning ›</button></div>'+
@@ -1879,7 +1895,7 @@ ROOT.addEventListener('click',async event=>{
   const planningNotification=event.target.closest('[data-planning-notification-id]');
   if(planningNotification){await openPlanningNotification(planningNotification);return;}
   const homeDate=event.target.closest('[data-home-planning-date],[data-home-planning-week]');
-  if(homeDate&&smallScreen()&&state.page==='home'&&canNavigate('planning',state.profile,true)){
+  if(homeDate&&isMobileHome()&&state.page==='home'&&canNavigate('planning',state.profile,smallScreen())){
     if(weekLoadBusy)return;
     const day=homeDate.dataset.homePlanningDate||dateInParis();
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<MIN_PLANNING_DATE)return;
@@ -2226,11 +2242,7 @@ ROOT.addEventListener('click',event=>{
     if(ROOT.classList.contains('menu-open'))return closeMobileMenu();
     const drawer=ROOT.querySelector('#sidebar');
     if(!drawer||!state.profile)return;
-    const account=drawer.querySelector('.drawer-account');
-    const name=String(state.profile.display_name||'').trim();
-    account.querySelector('strong').textContent=name||'Mon compte';
-    account.querySelector('small').textContent=listRole(state.profile.role);
-    account.querySelector('.drawer-initials').textContent=name.split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase()||'N';
+    fillDrawerAccount(drawer);
     drawer.classList.add('open');
     ROOT.classList.add('menu-open');
     menuButton.setAttribute('aria-expanded','true');
