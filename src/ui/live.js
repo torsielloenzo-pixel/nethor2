@@ -14,7 +14,7 @@ import {getPlanningWeek,getImportHistory,publishPlanningWeek,verifyPublishedWeek
 import {analyzeEmployeeDay,compareContractHours} from '../domain/planning-core.js';
 import {normalizeName} from '../domain/employee-linker.js';
 import {dateInParis,moveDate,mondayFor,personalOverview,plannedActivity} from '../domain/personal-overview.js';
-import {renderMobilePlanning} from './planning-mobile.js?v=20261217-b3';
+import {renderMobilePlanning,openMobileProfile} from './planning-mobile.js?v=20261220-1';
 import {readCalendarSubscription} from '../data/calendar-subscription.js';
 import {renderPlanningYear} from './planning-year.js';
 import {renderDesktopPlanningDay,renderDesktopPlanningLegend} from './planning-desktop-colors.js';
@@ -1923,6 +1923,11 @@ ROOT.addEventListener('click',async event=>{
     state.mobilePlanning.dayFilter='all';
     await loadWeek();
     const scroller=ROOT.querySelector('#screen');if(scroller)scroller.scrollTop=0;
+    return;
+  }
+  const profileButton=event.target.closest('[data-mobile-profile]');
+  if(profileButton&&smallScreen()&&state.page==='planning'){
+    openMobileProfile(profileButton,{model:visibleModel(),profiles:state.profiles,currentProfile:state.profile,weekStart:state.week,selectedDay:state.day});
     return;
   }
   const mobileDay=event.target.closest('[data-mobile-planning-day]');

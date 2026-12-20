@@ -131,9 +131,40 @@ function pills(options,active,type){
  return '<div class="n2pm-filters" role="group" aria-label="Filtrer les collaborateurs">'+options.map(([key,label])=>
   '<button type="button" data-mobile-planning-filter="'+key+'" data-filter-mode="'+type+'" class="'+(key===active?'selected':'')+'" aria-pressed="'+(key===active)+'">'+safe(label)+'</button>').join('')+'</div>';
 }
+function profileButton(emp){
+ return '<button type="button" class="n2pm-identity" data-mobile-profile="'+emp.index+'" aria-haspopup="dialog" aria-label="Voir les horaires de '+safe(emp.name)+'">'+person(emp)+'<span aria-hidden="true" class="n2pm-chevron">›</span></button>';
+}
+
+export function openMobileProfile(trigger,{model,profiles,currentProfile,weekStart,selectedDay}){
+ const area=trigger.closest('.n2pm');
+ if(!area||area.querySelector('dialog[open]'))return;
+ const data=planningMobileData(model,profiles,currentProfile,weekStart);
+ const emp=data.employees.find(e=>e.index===Number(trigger.dataset.mobileProfile));
+ if(!emp)return;
+ const dialog=document.createElement('dialog');
+ dialog.className='n2pm-sheet';
+ dialog.setAttribute('aria-labelledby','n2pm-sheet-name');
+ const rows=emp.days.map((d,i)=>
+   '<li'+(d.date===selectedDay?' class="chosen"':'')+'>'+
+    '<time datetime="'+d.date+'">'+SHORT[i]+' <b>'+d.date.slice(-2)+'</b></time>'+
+    '<div>'+(d.shifts.length?colorShifts(d.shifts,true):'<span class="off" data-kind="'+statusKind(d.kind)+'">'+statusLabel(d.kind)+'</span>')+'</div>'+
+    '<strong>'+(d.shifts.length?duration(d.total):'')+'</strong></li>'
+ ).join('');
+ dialog.innerHTML='<div class="n2pm-sheet-panel">'+
+  '<div class="n2pm-sheet-head"><div id="n2pm-sheet-name" class="n2pm-identity">'+person(emp)+'</div>'+
+  '<button type="button" autofocus aria-label="Fermer la fiche"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l10 10M5 15L15 5"/></svg></button></div>'+
+  '<div class="n2pm-sheet-period"><span>'+periodLabel(weekStart,selectedDay,false)+'</span><strong aria-label="Total prévu '+duration(emp.total)+'">'+duration(emp.total)+'</strong></div>'+
+  '<ol>'+rows+'</ol></div>';
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclick=event=>{if(event.target===dialog)dialog.close();};
+ dialog.onclose=()=>{dialog.remove();if(trigger.isConnected)trigger.focus({preventScroll:true});};
+ area.append(dialog);
+ dialog.showModal();
+}
+
 function weekCard(emp,chosen){
  const exceeds=emp.contract!==null&&emp.contract>0&&emp.total>emp.contract+.01;
- let header='<header class="n2pm-week-person"><div class="n2pm-identity">'+person(emp)+'</div>'+
+ let header='<header class="n2pm-week-person">'+profileButton(emp)+
   '<div class="n2pm-total"><strong>'+duration(emp.total)+'</strong>'+
   (emp.contract!==null&&emp.contract>0?'<small>/ '+duration(emp.contract)+'</small>':'')+
   (exceeds?'<b>Écart contrat</b>':'')+'</div></header>';
@@ -180,7 +211,7 @@ export function sharedRanges(mine,other){
 }
 function dayPerson(emp,row,state,personal,common=[]){
  return '<article class="n2pm-day-card'+(personal?' is-me':'')+'">'+
-  '<header class="n2pm-day-person"><div class="n2pm-identity">'+person(emp)+'</div>'+badge(state)+'</header>'+
+  '<header class="n2pm-day-person">'+profileButton(emp)+badge(state)+'</header>'+
   (row.shifts.length?'<div class="n2pm-shift-list">'+colorShifts(row.shifts)+'</div>':
    '<div class="n2pm-day-off" data-state="'+safe(row.kind)+'">'+safe(statusLabel(row.kind))+'</div>')+
   (common.length?'<div class="n2pm-common">En commun · '+common.map(r=>minute(r.start)+'–'+minute(r.end)).join(' · ')+'</div>':'')+
@@ -217,7 +248,7 @@ function dayView(data,selected,today,clock,filter,awayExpanded){
   pills(options,filter,'day')+'<div class="n2pm-day-list">'+
   (visible.length?visible.map(x=>dayPerson(x.emp,x.row,stateOf(x),false,filter==='shared'?x.common:[])).join(''):'<p class="n2pm-empty">Aucun créneau pour ce filtre.</p>')+'</div>';
  out+='<details class="n2pm-away"'+(awayExpanded?' open':'')+'><summary data-mobile-planning-away><span>Repos, congés et sans horaire</span><small>'+away.length+' personne'+(away.length>1?'s':'')+'</small><b>⌄</b></summary>'+
-  '<div class="n2pm-away-list">'+(away.length?away.map(x=>'<div class="n2pm-away-person"><div class="n2pm-identity">'+person(x.emp)+'</div><span data-state="'+safe(x.row.kind)+'">'+safe(statusLabel(x.row.kind))+'</span></div>').join(''):'<p>Aucun collaborateur dans cette catégorie.</p>')+'</div></details>';
+  '<div class="n2pm-away-list">'+(away.length?away.map(x=>'<div class="n2pm-away-person">'+profileButton(x.emp)+'<span data-state="'+safe(x.row.kind)+'">'+safe(statusLabel(x.row.kind))+'</span></div>').join(''):'<p>Aucun collaborateur dans cette catégorie.</p>')+'</div></details>';
  if(isToday)out+='<p class="n2pm-footnote">Les statuts reflètent les horaires prévus, pas une présence confirmée.</p>';
  return out;
 }
