@@ -1,3 +1,4 @@
+import {planningForDisplay,hiddenPlanningName} from '../domain/planning-visibility.js';
 import {SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from '../config/public.js';
 import {loadAuthorizedSession} from '../auth/session-gate.js';
 import {signOutNethorSession} from '../auth/logout-policy.js';
@@ -545,15 +546,7 @@ async function openPlanningNotification(button){
   const scroller=ROOT.querySelector('#screen');if(scroller)scroller.scrollTop=0;
 }
 function visibleModel(source=state.weekData?.model){
-  if(!source||!Array.isArray(source.employees)||!source.days)return null;
-  const disabled=new Set();
-  for(const p of state.profiles){
-    if(p.account_enabled===false){if(p.planning_name)disabled.add(normalizeName(p.planning_name));for(const name of p.planning_aliases||[])disabled.add(normalizeName(name));if(p.display_name)disabled.add(normalizeName(p.display_name));}
-  }
-  const keep=source.employees.map((e,i)=>({e,i})).filter(x=>!disabled.has(normalizeName(x.e.name)));
-  if(keep.length===source.employees.length)return source;
-  const days=Object.fromEntries(Object.entries(source.days).map(([date,day])=>[date,{...day,cells:keep.map(x=>day.cells?.[x.i])}]));
-  return {...source,employees:keep.map(x=>x.e),days};
+  return planningForDisplay(source,state.profiles);
 }
 function analyze(model){
   if(!model||!Array.isArray(model.employees)||!model.days)return {people:[],issues:[],coverage:[]};
@@ -707,7 +700,7 @@ async function loadCollaboratorHistory(){
    for(const row of data||[]){
     for(const employee of row.data?.employees||[]){
      const name=String(employee?.name||'').trim();const key=normalizeName(name);
-     if(!key)continue;
+     if(!key||hiddenPlanningName(name))continue;
      if(!first.has(key))first.set(key,{name,date:row.week_start});
     }
    }
@@ -731,7 +724,7 @@ function weekNav(){
   return '<div class="live-week-wrapper"><div class="live-paging"><button class="icon-btn" data-action="prev" aria-label="Semaine précédente">‹</button><strong>'+shortDate(state.week)+' – '+shortDate(plusDays(state.week,6))+'</strong><button class="icon-btn" data-action="next" aria-label="Semaine suivante">›</button></div><div class="segmented"><button data-action="week-view" class="'+(state.view==='week'?'selected':'')+'">Semaine</button><button data-action="day-view" class="'+(state.view==='day'?'selected':'')+'">Jour</button>'+(desktopAnnualAllowed()?'<button data-action="year-view">Année</button>':'')+'</div></div>';
 }
 function accountLinkControl(name){
- const accounts=state.profiles.filter(a=>a.account_enabled===true);
+ const accounts=state.profiles.filter(a=>a.account_enabled===true&&!hiddenPlanningName(a.planning_name||a.display_name));
  const opts='<option value="">Sélectionner un compte</option>'+accounts.map(a=>'<option value="'+escapeHtml(a.id)+'">'+escapeHtml(a.display_name||'Utilisateur')+'</option>').join('');
  return '<details class="n2-link-menu"><summary aria-label="Associer un compte à '+escapeHtml(name)+'" title="Associer un compte">'+'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20v-2a7 7 0 0 1 12-4.9M19 14v7m-3.5-3.5h7"/></svg>'+'</summary><div class="n2-link-panel"><strong>Associer un compte</strong><p>'+escapeHtml(name)+'</p><label>Compte existant<select data-link-select="'+escapeHtml(name)+'" aria-label="Compte à associer à '+escapeHtml(name)+'">'+opts+'</select></label><button type="button" class="btn primary" data-link-save="'+escapeHtml(name)+'">Lier ce compte</button><button type="button" class="btn n2-link-create" data-account-create-for="'+escapeHtml(name)+'">Créer un compte</button></div></details>';
 }
@@ -762,7 +755,7 @@ function renderStaffDetail(metrics){
  const allNames=new Set([normalizeName(name),...(person?.profile?[person.profile.planning_name,person.profile.display_name,...(person.profile.planning_aliases||[])].filter(Boolean).map(normalizeName):[])]);
  const entries=staffDetail.weeks.flatMap(record=>{
   if(!record.data?.model)return [];
-  return analyze(record.data.model).people.filter(p=>profileId?(p.profile?.id===profileId||allNames.has(normalizeName(p.name))):allNames.has(normalizeName(p.name))).flatMap(p=>p.days);
+  return analyze(visibleModel(record.data.model)).people.filter(p=>profileId?(p.profile?.id===profileId||allNames.has(normalizeName(p.name))):allNames.has(normalizeName(p.name))).flatMap(p=>p.days);
  });
  const dataByDate=new Map();
  for(const day of entries){const old=dataByDate.get(day.date);if(!old||(!old.ranges?.length&&day.ranges?.length))dataByDate.set(day.date,day);}
@@ -848,7 +841,7 @@ async function loadPersonalHome(){
   const w=weeksRes.status==='fulfilled'?weeksRes.value:null;
   const l=leaveRes.status==='fulfilled'?leaveRes.value:null;
   state.personal={
-    weeks:!w?.error&&Array.isArray(w?.data)?w.data:[],
+    weeks:!w?.error&&Array.isArray(w?.data)?w.data.map(row=>({...row,data:planningForDisplay(row.data)})):[],
     absences:!l?.error&&Array.isArray(l?.data)?l.data:[],
     loadedAt:Date.now(),
     today,
@@ -1603,7 +1596,7 @@ async function selectFile(file){
     const XLSX=await getXlsx();
     const model=await readPlanningFile(file,XLSX,resolveExcelColor);
     if(model.employees.length>200)throw Error('Plus de 200 collaborateurs détectés.');
-    const data=analyze(model);
+    const data=analyze(planningForDisplay(model));
     const existing=await getPlanningWeek(client,model.weekStart);
     state.importFile=file;state.importModel=model;state.importAnalysis=data;state.importExisting=existing;
   }catch(err){state.importError='Impossible de lire ce planning : '+String(err.message||err);}
