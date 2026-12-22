@@ -428,7 +428,7 @@ function paintPlanningNotifications(){
   const panel=ROOT.querySelector('#planningNotificationPanel');
   if(!button||!badge||!panel)return;
   const n=state.planningNotifications;
-  const visible=Boolean(smallScreen()&&n.enabled===true&&state.user);
+  const visible=Boolean(n.enabled===true&&state.user);
   button.hidden=!visible;
   const unread=n.items.filter(item=>!item.read_at).length;
   badge.hidden=!visible||unread===0||state.preferences?.badge==='hide';
@@ -489,7 +489,7 @@ async function markAllPlanningNotificationsRead(){
     await markAllPlanningChangeNotificationsRead(client);
     const now=new Date().toISOString();
     state.planningNotifications.items=state.planningNotifications.items.map(item=>item.read_at?item:{...item,read_at:now});
-  }catch(err){console.warn('Lecture notifications',String(err?.message||err));}
+  }catch(err){state.planningNotifications.error='Lecture impossible. Rouvre les notifications pour réessayer.';}
   paintPlanningNotifications();
 }
 async function removePlanningNotification(button){
@@ -523,16 +523,21 @@ async function removeReadPlanningNotifications(){
   paintPlanningNotifications();
 }
 async function openPlanningNotification(button){
+  if(planningEditor.editing){window.alert('Enregistre ou annule les modifications avant d’ouvrir cette journée.');return;}
+  if(weekLoadBusy)return;
+  const session=state.planningNotifications;
   const id=Number(button.dataset.planningNotificationId);
   const week=String(button.dataset.notificationWeek||'');
   const day=String(button.dataset.notificationDate||'');
   if(Number.isFinite(id)){
     try{
       await markPlanningChangeNotificationRead(client,id);
-      const item=state.planningNotifications.items.find(row=>Number(row.id)===id);
+      if(session!==state.planningNotifications)return;
+      const item=session.items.find(row=>Number(row.id)===id);
       if(item&&!item.read_at)item.read_at=new Date().toISOString();
     }catch(err){console.warn('Lecture notification',String(err?.message||err));}
   }
+  if(session!==state.planningNotifications)return;
   state.planningNotifications.open=false;
   paintPlanningNotifications();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(week))return;
@@ -1732,7 +1737,7 @@ async function refreshPublishedWeekQuietly(){
 setInterval(()=>{
  if(!state.user||document.visibilityState!=='visible')return;
  void refreshPublishedWeekQuietly();
- if(state.planningNotifications.enabled&&Date.now()-state.planningNotifications.checkedAt>45000)void loadPlanningNotifications();
+ if(Date.now()-state.planningNotifications.checkedAt>45000)void loadPlanningNotifications();
  if(state.page==='home'&&isSyncOverviewRole(state.profile?.role,!smallScreen())&&
     !state.nethorSync.loading&&Date.now()-(state.nethorSync.checkedAt||0)>60000){
    void loadNethorSyncStatus();
@@ -2207,6 +2212,10 @@ ROOT.addEventListener('toggle',event=>{
  panel.style.left=left+'px';panel.style.top=Math.max(8,top)+'px';
 },true);
 ROOT.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&state.planningNotifications.open){
+  state.planningNotifications.open=false;paintPlanningNotifications();
+  ROOT.querySelector('#planningNotificationButton')?.focus();return;
+ }
  if(event.key==='Escape'&&ROOT.classList.contains('menu-open')){closeMobileMenu();return;}
  if(event.key==='Escape'&&planningEditor.active){planningEditor.active=null;render();return;}
  if(event.key==='Escape'&&state.personalHistory.open){state.personalHistory.open=false;paintPersonalPlanningHistory();return;}
@@ -2286,14 +2295,14 @@ function handleNetworkChange(){
  if(state.networkOnline){
   void refreshPublishedWeekQuietly();
   if(!state.calendarSubscription.enabled)void loadCalendarSubscriptionAccess(true);
-  if(state.planningNotifications.enabled)void loadPlanningNotifications();
+  void loadPlanningNotifications();
   if(isMobileHome()&&!state.personal.loading)void loadPersonalHome();
  }
 }
 window.addEventListener('online',handleNetworkChange);
 window.addEventListener('offline',handleNetworkChange);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void swRegistration?.update();void verifyResume();if(state.planningNotifications.enabled)void loadPlanningNotifications();}});
-window.addEventListener('focus',()=>{void swRegistration?.update();void verifyResume();if(state.planningNotifications.enabled)void loadPlanningNotifications();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void swRegistration?.update();void verifyResume();void loadPlanningNotifications();}});
+window.addEventListener('focus',()=>{void swRegistration?.update();void verifyResume();void loadPlanningNotifications();});
 window.matchMedia('(max-width:760px)').addEventListener?.('change',()=>{
   if(!smallScreen()){
     closeMobileMenu();
@@ -2301,7 +2310,7 @@ window.matchMedia('(max-width:760px)').addEventListener?.('change',()=>{
     if(state.view==='year'){annualRequestId++;state.view='week';}
   }
   if(!state.user)return;
-  if(!smallScreen())state.planningNotifications.open=false;
+
   render();
   if(state.page==='anomalies'&&smallScreen())void loadMobileSyncStatus();
   if(isMobileHome()&&!state.personal.loading)void loadPersonalHome();

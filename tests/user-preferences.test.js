@@ -28,7 +28,8 @@ test('Le filtre conserve les alertes et échappe leur contenu',()=>{
  const notifications={enabled:true,items:[{id:1,message:'<img>'},{id:2,read_at:'hier',message:'ancienne'}]};
  const html=renderSettingsPage({view:'notifications',notifications,preferences:{alerts:'unread'}});
  assert.match(html,/&lt;img&gt;/);
- assert.doesNotMatch(html,/ancienne|data-pref="badge"/);
+ assert.doesNotMatch(html,/ancienne/);
+ assert.match(html,/data-pref="badge"/);
  assert.equal(notifications.items.length,2);
  const all=renderSettingsPage({view:'notifications',notifications,mobile:true});
  assert.match(all,/ancienne/);

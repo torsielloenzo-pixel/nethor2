@@ -142,9 +142,9 @@ export function renderSettingsPage(context={}){
     choices('alerts','Alertes dans NETHOR',[
      ['all','Toutes','Inclure les changements déjà consultés'],
      ['unread','Non lues uniquement','Masquer les alertes lues sans les supprimer']])+
-    (mobile?choices('badge','Compteur sur la cloche',[
+    choices('badge','Compteur sur la cloche',[
      ['show','Visible','Afficher le nombre d’alertes non lues'],
-     ['hide','Masqué','Garder la cloche sans le compteur']]):'')+
+     ['hide','Masqué','Garder la cloche sans le compteur']])+
     localNote+'<div class="n2pref-block"><h3>Changements récents</h3><p class="n2settings-note">Le filtre porte sur les 40 dernières alertes. Ouvrir une alerte la marque comme lue et affiche la journée concernée.</p>'+
     '<button type="button" class="btn" data-action="settings-refresh-alerts"'+(n.loading?' disabled':'')+'>Actualiser</button>'+
     (status?'<p role="status" class="n2settings-note">'+status+'</p>':'<div class="n2settings-choices">'+list+'</div>')+'</div></section>';

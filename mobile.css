@@ -1120,9 +1120,9 @@ html.nethor-zoom-locked select {
 }
 
 
-/* Notifications planning — bêta Mobile/PWA. L'accès réel est aussi contrôlé côté serveur. */
+/* Notifications planning — mobile, ordinateur et PWA. L'accès réel est aussi contrôlé côté serveur. */
 .n2notif-button,.n2notif-panel{display:none}
-@media(max-width:760px){
+@media all{
   #app .topbar .n2notif-button{position:relative;display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;margin-left:auto;padding:0;border:1px solid rgba(255,255,255,.15);border-radius:12px;background:rgba(255,255,255,.085);color:#fff;cursor:pointer}
   #app .topbar .n2notif-button[hidden]{display:none!important}
   #app .topbar .n2notif-button svg{width:21px;height:21px}
@@ -1366,4 +1366,14 @@ html.nethor-zoom-locked select {
 @media(prefers-reduced-motion:no-preference){
  .n2pm-sheet[open]{animation:n2pm-rise .22s ease-out}
  @keyframes n2pm-rise{from{transform:translateY(40px);opacity:0}}
+}
+
+@media(min-width:761px){
+ #app .app .topbar .n2notif-button{margin-left:auto;display:grid;place-items:center}
+ #app .app .topbar .n2notif-button[hidden]{display:none!important}
+ #app .app .topbar .n2notif-button:hover{background:#ffffff24}
+ #app .app .n2notif-panel{padding:84px 22px 22px;z-index:110}
+ #app .n2notif-head-actions{flex-wrap:wrap;justify-content:flex-end}
+ #app .n2notif-head-actions button{min-height:34px;cursor:pointer}
+ #app .n2notif-item{cursor:pointer}
 }
