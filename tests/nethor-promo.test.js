@@ -4,12 +4,12 @@ import {readFileSync} from 'node:fs';
 import {canNavigate} from '../src/ui/team-access.js';
 import {renderNethorPromo} from '../src/ui/nethor-promo.js';
 
-test('Promotions réservé aux administrateurs Desktop et PWA Desktop',()=>{
+test('Lecture mobile pour tous, administration sur ordinateur',()=>{
   assert.equal(canNavigate('promo',{role:'admin'},false),true);
-  assert.equal(canNavigate('promo',{role:'admin'},true),false);
+  assert.equal(canNavigate('promo',{role:'admin'},true),true);
   for(const role of ['role_point-de-vente','responsable','employe','lecture_seule',undefined]){
     assert.equal(canNavigate('promo',{role},false),false,role);
-    assert.equal(canNavigate('promo',{role},true),false,role);
+    assert.equal(canNavigate('promo',{role},true),Boolean(role),role);
   }
   assert.equal(canNavigate('promo',null,false),false);
 });
@@ -73,4 +73,22 @@ test('Collecte planifiée et catalogue exposé dans la publication PWA',()=>{
   assert.match(workflow,/nethor-promotions\.css/);
   assert.match(html,/nethor-promotions\.css/);
   assert.match(sw,/nethor-promotions\.css/);
+});
+
+import {promoDates,importPromoPdf} from '../src/import/promo-pdf.js';
+import {catalogStatus,searchCatalog} from '../src/ui/promo-library.js';
+test('Dates des catalogues, fin inclusive et passage de décembre à janvier',()=>{
+ assert.deepEqual(promoDates('Du mardi 22 au jeudi 31 décembre 2026'),['2026-12-22','2026-12-31']);
+ assert.deepEqual(promoDates('du 29 décembre au 5 janvier 2027'),['2026-12-29','2027-01-05']);
+ assert.equal(promoDates('du 31 au 31 février 2026'),null);
+ assert.equal(catalogStatus({starts:'2026-12-22',ends:'2026-12-31'},'2026-12-31'),'En cours');
+});
+test('Recherche dans les encarts et les pages sans découpage',()=>{
+ const pages=[{text:'Œufs',offers:[]},{text:'Saumon fumé',offers:[{name:'Saumon fumé'}]}];
+ assert.equal(searchCatalog(pages,'fume saumon').offers[0].i,1);
+ assert.deepEqual(searchCatalog(pages,'oeufs'),{offers:[],sheets:[{i:0}]});
+ assert.deepEqual(searchCatalog(pages,'2').sheets,[{i:1}]);
+});
+test('Bloque les fichiers vides ou trop volumineux avant lecture',async()=>{
+ for(const size of [0,52428801])await assert.rejects(importPromoPdf({size}),/Choisis un PDF/);
 });

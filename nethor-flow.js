@@ -3,7 +3,7 @@
 'use strict';
 const mobile=()=>window.matchMedia('(max-width:760px)').matches;
 const reduced=()=>document.getElementById('app')?.classList.contains('reduce-motion')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const order=['home','planning','space','anomalies','team','import','history','settings'];
+const order=['home','planning','space','team','promo','anomalies','import','history','settings'];
 let previous='',direction=1,lastScreen=null,lastNav=null,screenObserver=null,navObserver=null;
 function active(nav){return nav?.querySelector('button.active[data-page]');}
 function indicator(){
