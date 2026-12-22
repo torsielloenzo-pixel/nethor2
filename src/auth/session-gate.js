@@ -13,7 +13,7 @@ export async function loadAuthorizedSession(client) {
     .select('id,display_name,role,account_enabled').eq('id',user.id).maybeSingle();
   if(profileError || !profile || profile.account_enabled!==true || profile.id!==user.id)
     return {status:'denied',user:null,profile:null};
-  return {status:'authorized',user:{id:user.id},profile:{
+  return {status:'authorized',user:{id:user.id,email:user.email,last_sign_in_at:user.last_sign_in_at},profile:{
     id:profile.id,display_name:profile.display_name,role:profile.role
   }};
 }

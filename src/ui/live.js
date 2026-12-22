@@ -4,6 +4,7 @@ import {signOutNethorSession} from '../auth/logout-policy.js';
 import {canViewTeam,canNavigate} from './team-access.js';
 import {resolveLoginEmail} from '../auth/login-identifier.js';
 import {validateRecoveryEmail,validateNewPassword,RESET_REQUEST_MESSAGE} from '../auth/account-security.js';
+import {readPreferences,savePreference} from './user-preferences.js';
 import {renderSettingsPage} from './settings-security.js';
 import {renderOverviewDashboard,renderCollaboratorSheet,buildDashboardPeople} from './overview-dashboard.js';
 import {renderAccountAdmin} from './account-admin.js';
@@ -98,7 +99,7 @@ const hours=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString('fr-FR')+'
 const button=(text,action,primary=false)=>'<button type="button" class="btn '+(primary?'primary':'')+'" data-action="'+escapeHtml(action)+'">'+escapeHtml(text)+'</button>';
 const person=name=>{const initials=String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();return '<span class="person"><span class="person-bubble">'+escapeHtml(initials)+'</span>'+escapeHtml(name)+'</span>';};
 const listRole=role=>({'admin':'Administrateur','role_point-de-vente':'Point de vente','responsable':'Responsable','employe':'Employé'})[role]||role;
-const APP_VERSION='2.2-mobile-2026.11.09-sync-simple';
+const APP_VERSION='2026.12.22-preferences';
 const state={week:mondayOf(iso(new Date())),day:iso(new Date()),page:'home',view:'week',access:'none',user:null,profile:null,profiles:[],weekData:null,planningLoadedAt:0,networkOnline:navigator.onLine,pwaUpdateReady:false,loading:false,busy:false,importFile:null,importModel:null,importAnalysis:null,importExisting:null,importError:'',history:[],notice:'',error:'',search:'',lastCheck:0,nethorSync:{loaded:false,loading:false,status:null,error:''},importSync:{loaded:false,loading:false,status:null,error:'',checkedAt:0},mobileSync:{loaded:false,loading:false,planning:null,planningError:false,sync:null,syncError:false,checkedAt:0},accountSecurity:{loaded:false,loading:false,configured:false,busy:false,error:false,message:'',kind:'',lastRequestAt:0},settingsPanel:'home',settingsFeedback:'',planningPreference:'week',mobilePlanning:{dayFilter:'all',awayExpanded:false,year:Number(dateInParis().slice(0,4)),annual:{year:null,weeks:[],loading:false,loaded:false,error:''}},personal:{weeks:[],absences:[],loadedAt:0,today:'',loading:false,weeksError:false,leaveError:false},planningNotifications:{accessChecked:false,enabled:false,loaded:false,loading:false,open:false,items:[],error:'',checkedAt:0},personalHistory:{open:false,loaded:false,loading:false,items:[],error:'',checkedAt:0},calendarSubscription:{checked:false,enabled:false,loading:false,webcalUrl:'',httpsUrl:'',calendarName:'',error:''}};
 let client;
 let syncController=null;
@@ -156,6 +157,10 @@ const collaboratorHistory={loaded:false,loading:false,items:[],error:'',open:fal
 let desktopAgendaQuery='';
 let recoveryPrompt={step:'closed',dismissed:false,saving:false,error:'',mailStatus:''};
 // Préférence de planning locale, cloisonnée par compte et par navigateur.
+function applyPreferences(values){
+ state.preferences=values;
+ ROOT.classList.toggle('reduce-motion',values.motion==='reduce');
+}
 const planningPreferenceKey=id=>'nethor2-planning-start-v1:'+id;
 function readPlanningPreference(id){
  try{
@@ -268,7 +273,7 @@ async function signOut(){
   state.importSync={loaded:false,loading:false,status:null,error:'',checkedAt:0};
   state.mobileSync={loaded:false,loading:false,planning:null,planningError:false,sync:null,syncError:false,checkedAt:0};
   state.accountSecurity={loaded:false,loading:false,configured:false,busy:false,error:false,message:'',kind:'',lastRequestAt:0};
-  state.settingsPanel='home';state.settingsFeedback='';state.planningPreference='week';
+  state.settingsPanel='home';state.settingsFeedback='';state.planningPreference='week';applyPreferences(readPreferences(null));
   state.planningLoadedAt=0;state.pwaUpdateReady=false;state.networkOnline=navigator.onLine;
   state.personal={weeks:[],absences:[],loadedAt:0,today:'',loading:false,weeksError:false,leaveError:false};
   state.planningNotifications={accessChecked:false,enabled:false,loaded:false,loading:false,open:false,items:[],error:'',checkedAt:0};
@@ -289,10 +294,15 @@ async function startAuthorized(access){
   state.settingsPanel='home';state.settingsFeedback='';
   state.networkOnline=navigator.onLine;
   state.planningPreference=readPlanningPreference(state.user.id);
-  if(smallScreen()){
+  applyPreferences(readPreferences(state.user.id));
+  state.page=state.preferences.start;
+  state.view=state.planningPreference==='year'&&!annualAllowed()?'week':state.planningPreference;
+  state.day=dateInParis();state.week=mondayOf(state.day);
+  if(smallScreen()&&state.preferences.resume==='last'){
     const rememberedWeek=readPlanningWeek(state.user.id);
     if(rememberedWeek){state.week=rememberedWeek;state.day=datesFor(rememberedWeek).includes(dateInParis())?dateInParis():rememberedWeek;}
   }
+  state.mobilePlanning.year=Number(state.day.slice(0,4));
   recoveryPrompt={step:'closed',dismissed:recoveryDismissed(state.user.id),saving:false,error:'',mailStatus:''};
   state.nethorSync={loaded:false,loading:false,status:null,error:''};
   state.importSync={loaded:false,loading:false,status:null,error:'',checkedAt:0};
@@ -312,6 +322,7 @@ async function startAuthorized(access){
   // Vérifier une fois la page mobile complètement montée : aucun écran de chargement
   // ni rendu du planning ne doit masquer la fenêtre de récupération.
   if(shouldCheckRecoveryOnLogin())void maybeOfferRecoveryAfterLogin();
+  if(state.page==='planning'&&state.view==='year'&&annualAllowed())void loadAnnualWeeks(true);
   if(state.page==='home'&&isSyncOverviewRole(state.profile?.role,!smallScreen()))void loadNethorSyncStatus();
 }
 async function loadProfiles(){
@@ -383,13 +394,14 @@ function planningNotificationChange(item){
 function planningNotificationMarkup(){
   const n=state.planningNotifications;
   const unread=n.items.filter(item=>!item.read_at).length;
-  const read=n.items.filter(item=>item.read_at).length;
+  const items=state.preferences.alerts==='unread'?n.items.filter(item=>!item.read_at):n.items;
+  const read=items.length-unread;
   const body=n.loading&&!n.loaded
     ?'<div class="n2notif-empty">Chargement…</div>'
     :n.error
       ?'<div class="n2notif-empty">'+escapeHtml(n.error)+'</div>'
-      :n.items.length
-        ?'<div class="n2notif-list">'+n.items.map(item=>{
+      :items.length
+        ?'<div class="n2notif-list">'+items.map(item=>{
           const day=planningNotificationDate(item.planning_date);
           const created=planningNotificationCreatedAt(item.created_at);
           const change=planningNotificationChange(item);
@@ -405,6 +417,7 @@ function planningNotificationMarkup(){
           }
           return '<div class="n2notif-item-row'+(item.read_at?' has-delete':'')+'">'+card+remove+'</div>';
         }).join('')+'</div>'
+        :n.items.length?'<div class="n2notif-empty">Tout est lu. Modifie le filtre dans Paramètres → Notifications pour revoir les alertes lues.</div>'
         :'<div class="n2notif-empty"><strong>Aucun changement d’horaire</strong><span>Les prochaines modifications qui te concernent apparaîtront ici.</span></div>';
   return '<button type="button" class="n2notif-scrim" data-action="notifications-close" aria-label="Fermer les notifications"></button><div class="n2notif-card"><div class="n2notif-head"><div><span>MON PLANNING</span><h2>Mes notifications</h2></div><div class="n2notif-head-actions">'+(unread?'<span class="n2notif-count">'+unread+' nouvelle'+(unread>1?'s':'')+'</span><button type="button" data-action="notifications-read-all">Tout lire</button>':'')+(read?'<button type="button" data-action="notifications-delete-read">Effacer les lues</button>':'')+'<button type="button" class="n2notif-close" data-action="notifications-close" aria-label="Fermer">×</button></div></div>'+body+'</div>';
 }
@@ -417,7 +430,7 @@ function paintPlanningNotifications(){
   const visible=Boolean(smallScreen()&&n.enabled===true&&state.user);
   button.hidden=!visible;
   const unread=n.items.filter(item=>!item.read_at).length;
-  badge.hidden=!visible||unread===0;
+  badge.hidden=!visible||unread===0||state.preferences?.badge==='hide';
   badge.textContent=unread>99?'99+':String(unread);
   button.setAttribute('aria-expanded',String(visible&&n.open));
   panel.hidden=!(visible&&n.open);
@@ -466,6 +479,7 @@ async function loadPlanningNotifications(forceAccess=false){
     if(!n.accessChecked){n.enabled=false;n.open=false;}
   }finally{
     n.loading=false;n.checkedAt=Date.now();paintPlanningNotifications();
+    if(n===state.planningNotifications&&state.page==='settings'&&state.settingsPanel==='notifications')render();
   }
 }
 async function markAllPlanningNotificationsRead(){
@@ -1374,8 +1388,10 @@ function pageSettings(){
   renderSettingsPage({
    view:state.settingsPanel,account:state.accountSecurity,
    displayName:state.profile?.display_name||'—',
-   identifier:state.user?.email||'Non disponible',
-   role:listRole(state.profile?.role),access:state.access,
+   identifier:state.user?.email?.replace(/@stock-fl[.]local$/i,'')||'Non disponible',
+   planningNames:[...new Set([state.profile.planning_name,...(state.profile.planning_aliases||[])].filter(Boolean))],
+   preferences:state.preferences,mobile:smallScreen(),notifications:state.planningNotifications,
+   role:listRole(state.profile?.role),access:({view:'Consultation',operate:'Opérations',manage:'Gestion'})[state.access],
    lastSignIn:settingsDate(state.user?.last_sign_in_at),
    preferredView:state.planningPreference,allowYear:annualAllowed(),
    isPwa:isInstalledPwa(),isOnline:state.networkOnline,
@@ -2028,7 +2044,7 @@ ROOT.addEventListener('click',async event=>{
   }
   if(state.page==='settings'){
    if(action==='settings-open'){
-    const allowed=['profile','permissions','password','email','sessions','planning','notifications','application','diagnostic','sync','accounts'];
+    const allowed=['profile','permissions','password','email','sessions','display','planning','notifications','application','diagnostic','sync','accounts'];
     const view=b.dataset.settingsView;
     if(!allowed.includes(view)||(view==='sync'&&!syncController))return;
     if(view==='accounts'&&state.profile?.role!=='admin')return;
@@ -2039,6 +2055,20 @@ ROOT.addEventListener('click',async event=>{
    if(action==='settings-back'){
     state.settingsPanel='home';state.settingsFeedback='';render();
     ROOT.querySelector('#screen')?.scrollTo({top:0});return;
+   }
+   if(action==='settings-refresh-alerts'){
+    state.settingsFeedback='';
+    const loading=loadPlanningNotifications(true);
+    render();await loading;return;
+   }
+   if(action==='settings-preference'){
+    const {pref,value}=b.dataset;
+    const updated=savePreference(state.user.id,pref,value);
+    if(updated)applyPreferences(updated);
+    state.settingsFeedback=updated?'Préférence enregistrée sur cet appareil.':'Enregistrement impossible dans ce navigateur.';
+    render();
+    ROOT.querySelector('[data-pref="'+pref+'"][data-value="'+value+'"]')?.focus({preventScroll:true});
+    return;
    }
    if(action==='settings-planning-view'){
     const choice=b.dataset.settingsChoice;
