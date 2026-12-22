@@ -17,6 +17,7 @@ function indicator(){
 
 // Personal seven-day preview. Use only the rows rendered for this account.
 const originals=new WeakMap();
+let weather;
 function enhanceHome(screen){
  const hero=screen.querySelector('.n2h-today');
  if(!hero||hero.querySelector('.flow-dates'))return;
@@ -53,6 +54,9 @@ function enhanceHome(screen){
    const clock=hero.querySelector('.n2h-clock');
    if(clock)clock.hidden=!today;
    open.dataset.homePlanningDate=date;
+   hero.dataset.skyDate=date;
+   if(!weather)weather=import('./src/ui/home-weather.js');
+   weather.then(m=>m.paint()).catch(()=>{weather=null;});
    hero.setAttribute('aria-label','Mes horaires · '+label.textContent);
    Array.from(dates.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
  }

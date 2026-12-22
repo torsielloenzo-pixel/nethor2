@@ -157,7 +157,8 @@ export function renderSettingsPage(context={}){
     fact('Dernier planning chargé',lastPlanningCheck)+fact('Dernière vérification des accès',lastCheck)+
     (view==='diagnostic'?'<p class="n2settings-note">Le rapport ne contient ni mot de passe, ni adresse e-mail, ni identifiant de compte, ni jeton de connexion.</p>'+
     '<button type="button" class="btn primary" data-action="settings-copy-diagnostic">Copier le diagnostic</button>':
-    '<p class="n2settings-note">Le statut « En ligne » ne garantit pas que les serveurs Supabase sont accessibles. Les mises à jour sont gérées par le navigateur et le service worker.</p>')+
+    '<p class="n2settings-note">Le statut « En ligne » ne garantit pas que les serveurs Supabase sont accessibles. Les mises à jour sont gérées par le navigateur et le service worker.</p>'+
+    '<p class="n2settings-note">Fonds animés du Thor adaptés des prévisions de <a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" target="_blank" rel="noopener noreferrer">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>')+
     '</section>';
   if(view==='accounts')return adminAccountsMarkup||'<p>Gestion des comptes indisponible.</p>';
   if(view==='sync')return syncMarkup||'<p class="n2settings-note">Aucun paramètre NethorSync disponible pour ce compte.</p>';
