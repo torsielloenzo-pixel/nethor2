@@ -1,3 +1,5 @@
+import {periodBounds,personalRows} from '../domain/my-space.js';
+import {renderMySpace} from './my-space.js';
 import {planningForDisplay,hiddenPlanningName} from '../domain/planning-visibility.js';
 import {SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY} from '../config/public.js';
 import {loadAuthorizedSession} from '../auth/session-gate.js';
@@ -76,11 +78,11 @@ function closeMobileMenu(){
 }
 
 const DAYS=['Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.','Dim.'];
-const TITLES={home:'Vue d’ensemble',planning:'Planning',anomalies:'Anomalies',import:'Importer',team:'Équipe',history:'Historique',promo:'Promotions',settings:'Paramètres'};
-const MOBILE_PAGE_TITLES={home:'Accueil',planning:'Planning',anomalies:'NethorSync',import:'Importer',team:'Équipe',history:'Historique',settings:'Paramètres'};
+const TITLES={home:'Vue d’ensemble',planning:'Planning',space:'Mon espace',anomalies:'Anomalies',import:'Importer',team:'Équipe',history:'Historique',promo:'Promotions',settings:'Paramètres'};
+const MOBILE_PAGE_TITLES={home:'Accueil',planning:'Planning',space:'Mon espace',anomalies:'NethorSync',import:'Importer',team:'Équipe',history:'Historique',settings:'Paramètres'};
 
 // Pictogrammes SVG communs : desktop, mobile et PWA.
-const NAV_ICON_PATHS=Object.freeze({"sync":"<path d=\"M3 12a9 9 0 0 1 15.4-6.3L21 8m0-5v5h-5\"/><path d=\"M21 12A9 9 0 0 1 5.6 18.3L3 16m0 5v-5h5\"/>","home":"<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M9 21v-8h6v8\"/>","planning":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/><path d=\"m9 16 2 2 4-4\"/>","anomalies":"<path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z\"/><path d=\"M12 9v4M12 17h.01\"/>","import":"<path d=\"M12 16V3m-5 5 5-5 5 5\"/><path d=\"M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3\"/>","team":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>","promo":"<path d=\"M3 3h7l11 11-7 7L3 10V3Z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>","history":"<path d=\"M3 12a9 9 0 1 0 3-6.71L3 8\"/><path d=\"M3 3v5h5M12 7v5l4 2\"/>","settings":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42\"/>","logout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"M16 17l5-5-5-5M21 12H9\"/>"});
+const NAV_ICON_PATHS=Object.freeze({space:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',"sync":"<path d=\"M3 12a9 9 0 0 1 15.4-6.3L21 8m0-5v5h-5\"/><path d=\"M21 12A9 9 0 0 1 5.6 18.3L3 16m0 5v-5h5\"/>","home":"<path d=\"m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z\"/><path d=\"M9 21v-8h6v8\"/>","planning":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/><path d=\"m9 16 2 2 4-4\"/>","anomalies":"<path d=\"M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z\"/><path d=\"M12 9v4M12 17h.01\"/>","import":"<path d=\"M12 16V3m-5 5 5-5 5 5\"/><path d=\"M20 16v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3\"/>","team":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75\"/>","promo":"<path d=\"M3 3h7l11 11-7 7L3 10V3Z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1\"/>","history":"<path d=\"M3 12a9 9 0 1 0 3-6.71L3 8\"/><path d=\"M3 3v5h5M12 7v5l4 2\"/>","settings":"<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42\"/>","logout":"<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"M16 17l5-5-5-5M21 12H9\"/>"});
 function navIcon(name){
   const paths=NAV_ICON_PATHS[name];
   if(!paths)return "";
@@ -100,7 +102,7 @@ const hours=n=>Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString('fr-FR')+'
 const button=(text,action,primary=false)=>'<button type="button" class="btn '+(primary?'primary':'')+'" data-action="'+escapeHtml(action)+'">'+escapeHtml(text)+'</button>';
 const person=name=>{const initials=String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();return '<span class="person"><span class="person-bubble">'+escapeHtml(initials)+'</span>'+escapeHtml(name)+'</span>';};
 const listRole=role=>({'admin':'Administrateur','role_point-de-vente':'Point de vente','responsable':'Responsable','employe':'Employé'})[role]||role;
-const APP_VERSION='2026.12.22-preferences';
+const APP_VERSION='2026.12.22-espace';
 const state={week:mondayOf(iso(new Date())),day:iso(new Date()),page:'home',view:'week',access:'none',user:null,profile:null,profiles:[],weekData:null,planningLoadedAt:0,networkOnline:navigator.onLine,pwaUpdateReady:false,loading:false,busy:false,importFile:null,importModel:null,importAnalysis:null,importExisting:null,importError:'',history:[],notice:'',error:'',search:'',lastCheck:0,nethorSync:{loaded:false,loading:false,status:null,error:''},importSync:{loaded:false,loading:false,status:null,error:'',checkedAt:0},mobileSync:{loaded:false,loading:false,planning:null,planningError:false,sync:null,syncError:false,checkedAt:0},accountSecurity:{loaded:false,loading:false,configured:false,busy:false,error:false,message:'',kind:'',lastRequestAt:0},settingsPanel:'home',settingsFeedback:'',planningPreference:'week',mobilePlanning:{dayFilter:'all',awayExpanded:false,year:Number(dateInParis().slice(0,4)),annual:{year:null,weeks:[],loading:false,loaded:false,error:''}},personal:{weeks:[],absences:[],loadedAt:0,today:'',loading:false,weeksError:false,leaveError:false},planningNotifications:{accessChecked:false,enabled:false,loaded:false,loading:false,open:false,items:[],error:'',checkedAt:0},personalHistory:{open:false,loaded:false,loading:false,items:[],error:'',checkedAt:0},calendarSubscription:{checked:false,enabled:false,loading:false,webcalUrl:'',httpsUrl:'',calendarName:'',error:''}};
 let client;
 let syncController=null;
@@ -239,7 +241,7 @@ function fillDrawerAccount(drawer){
 }
 function renderShell(){
   ROOT.classList.toggle('staff-desktop-layout',isStaffDesktop());
-  ROOT.innerHTML='<div class="app"><button id="sidebarBackdrop" type="button" class="mobile-drawer-backdrop" aria-label="Fermer le menu"></button><aside class="sidebar live-sidebar" id="sidebar"><div class="brand"><img class="nethor-sidebar-logo" src="./assets/icon.svg" width="43" height="43" alt=""><span class="nethor-sidebar-labels"><span class="nethor-sidebar-desktop"><strong>NETHOR</strong><small>Planning</small></span><span class="nethor-sidebar-mobile"><strong>NETHOR</strong><small>Netto Le Thor</small></span></span><button type="button" class="drawer-close" aria-label="Fermer la navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="nav-caption">VOTRE ESPACE</p><nav aria-label="Navigation">'+Object.entries(TITLES).filter(([key])=>canNavigate(key,state.profile,true)||(key==='promo'&&state.profile?.role==='admin')).map(([key,name])=>'<button type="button" class="nav-item" data-page="'+key+'" data-nav="'+key+'"'+(canNavigate(key,state.profile,smallScreen())?'':' hidden style="display:none"')+'>'+navIcon(smallScreen()&&key==='anomalies'?'sync':key)+(smallScreen()&&key==='anomalies'?'NethorSync':name)+'</button>').join('')+'</nav><div class="side-bottom"><div class="drawer-account"><span class="drawer-initials" aria-hidden="true"></span><div><strong></strong><small></small></div></div><div class="side-info"><span class="status-dot"></span> Connecté à NETHOR<small>Accès contrôlé par Supabase</small></div><button type="button" class="nav-item drawer-signout" data-action="logout">'+navIcon('logout')+'Déconnexion</button></div></aside><div class="workspace live-workspace"><header class="topbar"><div class="top-left"><button type="button" class="desktop-rail-toggle" aria-label="Masquer le menu latéral" aria-expanded="true" aria-controls="sidebar" title="Masquer le menu latéral"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="mobile-brand" id="mobileMenu" aria-label="Ouvrir la navigation" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h13M3 18h18"/></svg></button><img class="nethor-header-logo" src="./assets/icon.svg" width="32" height="32" alt=""><div class="nethor-header-titles"><div class="nethor-desktop-titles"><span class="breadcrumb"><strong class="nethor-desktop-name">NETHOR</strong><span class="sep">/</span><span id="breadPage">Accueil</span></span></div><div class="nethor-mobile-titles"><strong>NETHOR</strong><span id="mobileCurrentPage">Accueil</span></div></div></div><button type="button" class="n2notif-button" id="planningNotificationButton" data-action="notifications-toggle" aria-label="Notifications de planning" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="n2notif-badge" id="planningNotificationBadge" hidden></span></button><div class="top-actions"><span class="live-tag" id="connectionStatus" data-online="true">● EN LIGNE</span><span class="live-account" id="liveName"></span><button type="button" class="logout-btn" data-action="logout">Déconnexion</button></div></header><section class="n2notif-panel" id="planningNotificationPanel" hidden aria-label="Notifications de planning"></section><section class="n2ph-panel" id="personalPlanningHistoryPanel" hidden aria-label="Historique personnel du planning"></section><main id="screen" tabindex="-1" aria-live="polite"></main><footer class="live-bottom"><span>NETHOR 2 · Application officielle</span><span>Comptes et planning reliés à Supabase</span></footer></div></div><nav class="live-navigator '+(canViewTeam(state.profile)?'nav-count-4':'nav-count-3')+'" aria-label="Navigation rapide"><button type="button" data-page="home">'+navIcon('home')+'<span class="nav-label">Accueil</span></button><button type="button" data-page="planning">'+navIcon('planning')+'<span class="nav-label">Planning</span></button><button type="button" data-page="anomalies">'+navIcon(smallScreen()?'sync':'anomalies')+'<span class="nav-label">'+(smallScreen()?'NethorSync':'Alertes')+'</span></button>'+(canViewTeam(state.profile)?'<button type="button" data-page="team">'+navIcon('team')+'<span class="nav-label">Équipe</span></button>':'')+'</nav>';
+  ROOT.innerHTML='<div class="app"><button id="sidebarBackdrop" type="button" class="mobile-drawer-backdrop" aria-label="Fermer le menu"></button><aside class="sidebar live-sidebar" id="sidebar"><div class="brand"><img class="nethor-sidebar-logo" src="./assets/icon.svg" width="43" height="43" alt=""><span class="nethor-sidebar-labels"><span class="nethor-sidebar-desktop"><strong>NETHOR</strong><small>Planning</small></span><span class="nethor-sidebar-mobile"><strong>NETHOR</strong><small>Netto Le Thor</small></span></span><button type="button" class="drawer-close" aria-label="Fermer la navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="nav-caption">VOTRE ESPACE</p><nav aria-label="Navigation">'+Object.entries(TITLES).filter(([key])=>canNavigate(key,state.profile,true)||(key==='promo'&&state.profile?.role==='admin')).map(([key,name])=>'<button type="button" class="nav-item" data-page="'+key+'" data-nav="'+key+'"'+(canNavigate(key,state.profile,smallScreen())?'':' hidden style="display:none"')+'>'+navIcon(smallScreen()&&key==='anomalies'?'sync':key)+(smallScreen()&&key==='anomalies'?'NethorSync':name)+'</button>').join('')+'</nav><div class="side-bottom"><div class="drawer-account"><span class="drawer-initials" aria-hidden="true"></span><div><strong></strong><small></small></div></div><div class="side-info"><span class="status-dot"></span> Connecté à NETHOR<small>Accès contrôlé par Supabase</small></div><button type="button" class="nav-item drawer-signout" data-action="logout">'+navIcon('logout')+'Déconnexion</button></div></aside><div class="workspace live-workspace"><header class="topbar"><div class="top-left"><button type="button" class="desktop-rail-toggle" aria-label="Masquer le menu latéral" aria-expanded="true" aria-controls="sidebar" title="Masquer le menu latéral"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="mobile-brand" id="mobileMenu" aria-label="Ouvrir la navigation" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h13M3 18h18"/></svg></button><img class="nethor-header-logo" src="./assets/icon.svg" width="32" height="32" alt=""><div class="nethor-header-titles"><div class="nethor-desktop-titles"><span class="breadcrumb"><strong class="nethor-desktop-name">NETHOR</strong><span class="sep">/</span><span id="breadPage">Accueil</span></span></div><div class="nethor-mobile-titles"><strong>NETHOR</strong><span id="mobileCurrentPage">Accueil</span></div></div></div><button type="button" class="n2notif-button" id="planningNotificationButton" data-action="notifications-toggle" aria-label="Notifications de planning" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="n2notif-badge" id="planningNotificationBadge" hidden></span></button><div class="top-actions"><span class="live-tag" id="connectionStatus" data-online="true">● EN LIGNE</span><span class="live-account" id="liveName"></span><button type="button" class="logout-btn" data-action="logout">Déconnexion</button></div></header><section class="n2notif-panel" id="planningNotificationPanel" hidden aria-label="Notifications de planning"></section><section class="n2ph-panel" id="personalPlanningHistoryPanel" hidden aria-label="Historique personnel du planning"></section><main id="screen" tabindex="-1" aria-live="polite"></main><footer class="live-bottom"><span>NETHOR 2 · Application officielle</span><span>Comptes et planning reliés à Supabase</span></footer></div></div><nav class="live-navigator '+(canViewTeam(state.profile)?'nav-count-4':'nav-count-3')+'" aria-label="Navigation rapide"><button type="button" data-page="home">'+navIcon('home')+'<span class="nav-label">Accueil</span></button><button type="button" data-page="planning">'+navIcon('planning')+'<span class="nav-label">Planning</span></button><button type="button" data-page="space">'+navIcon('space')+'<span class="nav-label">Mon espace</span></button>'+(canViewTeam(state.profile)?'<button type="button" data-page="team">'+navIcon('team')+'<span class="nav-label">Équipe</span></button>':'')+'</nav>';
   fillDrawerAccount(ROOT.querySelector('#sidebar'));
   const toggle=ROOT.querySelector('.desktop-rail-toggle');
   toggle.addEventListener('click',()=>{
@@ -265,6 +267,7 @@ async function checkSession(){
   return {gate,access};
 }
 async function signOut(){
+  mySpace=newSpace();
   closeFirstLoginRecovery();
   personalRequestId++;
   annualRequestId++;
@@ -287,6 +290,7 @@ async function signOut(){
   renderLogin();
 }
 async function startAuthorized(access){
+  mySpace=newSpace();
   annualRequestId++;
   state.mobilePlanning.year=Number(dateInParis().slice(0,4));
   state.mobilePlanning.annual={year:null,weeks:[],loading:false,loaded:false,error:''};
@@ -445,6 +449,56 @@ function paintPersonalPlanningHistory(){
   panel.hidden=!(h.open&&state.user);
   if(panel.hidden){panel.innerHTML='';return;}
   panel.innerHTML=renderPersonalPlanningHistory(h);
+}
+function newSpace(){
+ const today=dateInParis();
+ return {today,month:today.slice(0,7),annual:false,rows:new Map(),loading:true,error:false,request:0,checked:0};
+}
+let mySpace=newSpace();
+async function loadSpace(){
+ const view=mySpace,user=state.user?.id,request=++view.request;
+ const today=dateInParis();
+ if(view.today!==today&&view.month===view.today.slice(0,7))view.month=today.slice(0,7);
+ view.today=today;
+ view.error=false;view.loading=true;
+ render();
+ const {start,end}=periodBounds(view.month,view.annual);
+ const [first,second]=[[mondayFor(start),mondayFor(end)],[mondayFor(today),mondayFor(moveDate(today,84))]]
+  .sort((a,b)=>a[0].localeCompare(b[0]));
+ // Ne pas télécharger les semaines entre deux périodes éloignées.
+ const ranges=first[1]<second[0]?[first,second]:[[first[0],first[1]>second[1]?first[1]:second[1]]];
+ try{
+  const results=await Promise.all(ranges.map(([from,to])=>client.from('planning_weeks')
+   .select('week_start,data').gte('week_start',from<MIN_PLANNING_DATE?MIN_PLANNING_DATE:from)
+   .lte('week_start',to).order('week_start',{ascending:true}).limit(70)));
+  if(view!==mySpace||user!==state.user?.id||request!==view.request)return;
+  if(results.some(r=>r.error||!Array.isArray(r.data)))throw Error('Planning indisponible');
+  view.rows=personalRows(results.flatMap(r=>r.data),state.profile);
+ }catch{
+  if(view!==mySpace||request!==view.request)return;
+  view.error=true;
+ }finally{
+  if(view===mySpace&&request===view.request&&state.user?.id===user){
+   view.checked=Date.now();view.loading=false;
+   if(state.page==='space')render();
+  }
+ }
+}
+function changeSpacePeriod(action){
+ const view=mySpace;
+ if(action===(view.annual?'year':'month'))return;
+ if(action==='now')view.month=dateInParis().slice(0,7);
+ if(action==='year'||action==='month'){
+  view.annual=action==='year';
+  if(!view.annual&&!view.error&&!view.loading&&Date.now()-view.checked<120000){render();return;}
+ }
+ if(action==='prev'||action==='next'){
+  const d=new Date(view.month+'-01T12:00Z');
+  d.setUTCMonth(d.getUTCMonth()+(action==='next'?1:-1)*(view.annual?12:1));
+  if(d.getUTCFullYear()<MIN_PLANNING_YEAR||d.getUTCFullYear()>9998)return;
+  view.month=d.toISOString().slice(0,7);
+ }
+ void loadSpace();
 }
 async function loadPersonalPlanningHistory(force=false){
   if(!state.user||state.personalHistory.loading)return;
@@ -1446,6 +1500,7 @@ function render(){
   if(!screen||!state.profile)return;
   if(state.page==='import'&&state.access!=='manage')state.page='planning';
   if(state.page==='history'&&state.profile.role!=='admin')state.page='planning';
+  if(state.page==='space'&&!smallScreen())state.page='planning';
   if(!canNavigate(state.page,state.profile,smallScreen()))state.page='planning';
   ROOT.classList.toggle('staff-desktop-layout',isStaffDesktop());
   ROOT.classList.toggle('personal-home-active',state.page==='home'&&isMobileHome());
@@ -1475,8 +1530,8 @@ function render(){
     promoNav.hidden=!permitted;
     promoNav.style.display=permitted?'':'none';
   }
-  const syncTab=ROOT.querySelector('.live-navigator [data-page="anomalies"] .nav-label');
-  if(syncTab)syncTab.textContent=smallScreen()?'NethorSync':'Alertes';
+  const spaceNav=ROOT.querySelector('[data-nav="space"]');
+  if(spaceNav){spaceNav.hidden=!smallScreen();spaceNav.style.display=smallScreen()?'':'none';}
   const connectionStatus=ROOT.querySelector('#connectionStatus');
   if(connectionStatus){
     connectionStatus.dataset.online=String(state.networkOnline);
@@ -1487,7 +1542,7 @@ function render(){
     if(el.dataset.page===state.page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
   });
   const model=state.page==='planning'&&planningEditor.editing?visibleModel(planningEditor.draft):visibleModel(),metrics=analyze(model);
-  const pages={home:()=>pageHome(metrics),planning:()=>pagePlanning(metrics),anomalies:()=>pageAnomalies(metrics),import:pageImport,team:()=>pageTeam(metrics),history:pageHistory,promo:pagePromo,settings:pageSettings};
+  const pages={space:()=>renderMySpace(mySpace,state.profile),home:()=>pageHome(metrics),planning:()=>pagePlanning(metrics),anomalies:()=>pageAnomalies(metrics),import:pageImport,team:()=>pageTeam(metrics),history:pageHistory,promo:pagePromo,settings:pageSettings};
   let top='';
   // Sur le planning desktop des gestionnaires, garder les menus immobiles pendant le changement de semaine.
   const loadingAtBottom=state.page==='planning'&&staffPlanningRole();
@@ -1521,7 +1576,11 @@ function go(page,requestedView=null){
    }
   }
   closeMobileMenu();
-  if(page==='history')void loadHistory();else render();
+  if(page==='space'){
+   if(!mySpace.error&&!mySpace.loading&&mySpace.today===dateInParis()&&Date.now()-mySpace.checked<60000)render();
+   else void loadSpace();
+  }
+  else if(page==='history')void loadHistory();else render();
   if(page==='promo'&&!promoCatalogState.loaded)void loadPromoCatalogs();
   if(dashboardWeekChanged)void loadWeek();
   if(page==='anomalies'&&smallScreen())void loadMobileSyncStatus();
@@ -1736,6 +1795,7 @@ async function refreshPublishedWeekQuietly(){
 }
 setInterval(()=>{
  if(!state.user||document.visibilityState!=='visible')return;
+ if(state.page==='space'&&mySpace.today!==dateInParis())refreshSpace();
  void refreshPublishedWeekQuietly();
  if(Date.now()-state.planningNotifications.checkedAt>45000)void loadPlanningNotifications();
  if(state.page==='home'&&isSyncOverviewRole(state.profile?.role,!smallScreen())&&
@@ -1908,8 +1968,10 @@ ROOT.addEventListener('click',async event=>{
   }
   const planningNotification=event.target.closest('[data-planning-notification-id]');
   if(planningNotification){await openPlanningNotification(planningNotification);return;}
+  const periodButton=event.target.closest('[data-space]');
+  if(periodButton&&state.page==='space'){changeSpacePeriod(periodButton.dataset.space);return;}
   const homeDate=event.target.closest('[data-home-planning-date],[data-home-planning-week]');
-  if(homeDate&&isMobileHome()&&state.page==='home'&&canNavigate('planning',state.profile,smallScreen())){
+  if(homeDate&&isMobileHome()&&['home','space'].includes(state.page)&&canNavigate('planning',state.profile,smallScreen())){
     if(weekLoadBusy)return;
     const day=homeDate.dataset.homePlanningDate||dateInParis();
     if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day<MIN_PLANNING_DATE)return;
@@ -2020,7 +2082,7 @@ ROOT.addEventListener('click',async event=>{
   if(action==='personal-history-toggle'){
     state.personalHistory.open=true;
     paintPersonalPlanningHistory();
-    await loadPersonalPlanningHistory();
+    await loadPersonalPlanningHistory(state.page==='space');
     return;
   }
   if(action==='personal-history-close'){
@@ -2288,11 +2350,16 @@ ROOT.addEventListener('click',event=>{
     drawer.querySelector('.drawer-close').focus({preventScroll:true});
   }else if(event.target.closest('#sidebarBackdrop,.drawer-close'))closeMobileMenu();
 });
+function refreshSpace(){
+ if(state.user&&state.page==='space'&&!mySpace.loading&&(mySpace.today!==dateInParis()||Date.now()-mySpace.checked>120000))void loadSpace();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSpace();});
 function handleNetworkChange(){
  state.networkOnline=navigator.onLine;
  if(!state.user)return;
  render();
  if(state.networkOnline){
+  if(state.page==='space')void loadSpace();
   void refreshPublishedWeekQuietly();
   if(!state.calendarSubscription.enabled)void loadCalendarSubscriptionAccess(true);
   void loadPlanningNotifications();

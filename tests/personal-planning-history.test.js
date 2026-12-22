@@ -76,16 +76,16 @@ test('migration : snapshots personnels, RLS propriétaire et aucune écriture cl
 });
 
 test('interface planning : accès historique, panneau global et cache PWA',()=>{
- const mobile=fs.readFileSync(new URL('../src/ui/planning-mobile.js',import.meta.url),'utf8');
+ const mobile=fs.readFileSync(new URL('../src/ui/my-space.js',import.meta.url),'utf8');
  const live=fs.readFileSync(new URL('../src/ui/live.js',import.meta.url),'utf8');
- const css=fs.readFileSync(new URL('../mobile.css',import.meta.url),'utf8');
+ const css=fs.readFileSync(new URL('../mobile.css',import.meta.url),'utf8')+fs.readFileSync(new URL('../nethor-flow.css',import.meta.url),'utf8');
  const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
  assert.match(mobile,/data-action="personal-history-toggle"/);
  assert.match(live,/personalPlanningHistoryPanel/);
  assert.match(live,/personal-history-close/);
  assert.match(live,/listPersonalPlanningHistory/);
  assert.match(css,/\.n2ph-panel/);
- assert.match(css,/\.n2pm-history-link/);
+ assert.match(css,/\.ms-history/);
  assert.match(sw,/personal-planning-history\.js/);
  assert.match(sw,/nethor-shell-import-cache-v[0-9]+/);
 });

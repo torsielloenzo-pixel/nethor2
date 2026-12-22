@@ -20,7 +20,7 @@ test('entête mobile : menu SVG puis logo officiel puis NETHOR et page',()=>{
 
 test('nom de page lié à la navigation : affiché dynamiquement dans l’entête',()=>{
   assert.match(js,/const MOBILE_PAGE_TITLES=\{home:'Accueil',planning:'Planning'/);
-  for(const label of ["Alertes","Importer","Équipe","Historique","Paramètres"]){
+  for(const label of ["Mon espace","NethorSync","Importer","Équipe","Historique","Paramètres"]){
     assert.ok(js.includes("'"+label+"'"),label);
   }
   assert.match(js,/ROOT\.querySelector\('#mobileCurrentPage'\)\.textContent=MOBILE_PAGE_TITLES\[state\.page\]/);

@@ -1246,12 +1246,6 @@ html.nethor-zoom-locked select {
 .n2ph-empty{margin:12px;padding:24px 16px;border:1px dashed #d7e1ee;border-radius:12px;background:#fff;text-align:center;color:#7c8da3;font-size:11px;line-height:1.6}
 .n2ph-empty strong{display:block;color:#334f74;font-size:12px;margin-bottom:4px}
 .n2ph-empty span{display:block}
-.n2pm-history-link{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dfe7f1;border-radius:12px;background:#fff;color:#315786;text-align:left;box-shadow:0 2px 8px #152d5607}
-.n2pm-history-link svg{flex:none;width:20px;height:20px}
-.n2pm-history-link>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
-.n2pm-history-link strong{font-size:11px;font-weight:850;color:#2b4f80}
-.n2pm-history-link small{font-size:9px;color:#8796aa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.n2pm-history-link>b{font-size:20px;font-weight:500;color:#8091a8}
 @media(max-width:760px){
  .n2ph-panel{padding:calc(72px + env(safe-area-inset-top)) 8px calc(82px + env(safe-area-inset-bottom))}
  .n2ph-card{width:100%;max-height:100%;border-radius:19px}
@@ -1261,7 +1255,6 @@ html.nethor-zoom-locked select {
  .n2ph-weeks{padding:9px;gap:8px}
  .n2ph-days{grid-template-columns:repeat(2,minmax(0,1fr))}
  .n2ph-day{min-height:54px}
- .n2pm-history-link{padding:9px 11px}
 }
 @media(max-width:380px){
  .n2ph-panel{padding-left:6px;padding-right:6px}
