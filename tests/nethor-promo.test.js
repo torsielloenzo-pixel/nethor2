@@ -79,6 +79,7 @@ import {promoDates,importPromoPdf} from '../src/import/promo-pdf.js';
 import {catalogStatus,searchCatalog} from '../src/ui/promo-library.js';
 test('Dates des catalogues, fin inclusive et passage de décembre à janvier',()=>{
  assert.deepEqual(promoDates('Du mardi 22 au jeudi 31 décembre 2026'),['2026-12-22','2026-12-31']);
+ assert.deepEqual(promoDates('DU MARDI 29 DÉCEMBRE 2026 AU LUNDI 11 JANVIER 2027(a)'),['2026-12-29','2027-01-11']);
  assert.deepEqual(promoDates('du 29 décembre au 5 janvier 2027'),['2026-12-29','2027-01-05']);
  assert.equal(promoDates('du 31 au 31 février 2026'),null);
  assert.equal(catalogStatus({starts:'2026-12-22',ends:'2026-12-31'},'2026-12-31'),'En cours');

@@ -4,11 +4,11 @@ const cdn='https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/';
 const months='janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre'.split(' ');
 export const normalizePromo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
 export function promoDates(text){
- const parts=normalizePromo(text).match(/\bdu (?:[a-z]+ )?(\d{1,2})(?:er)? (?:([a-z]+) )?au (?:[a-z]+ )?(\d{1,2}) ([a-z]+) (20\d\d)\b/);
+ const parts=normalizePromo(text).match(/\bdu (?:[a-z]+ )?(\d{1,2})(?:er)? (?:([a-z]+) )?(?:(20\d\d) )?au (?:[a-z]+ )?(\d{1,2}) ([a-z]+) (20\d\d)\b/);
  if(!parts)return null;
- const [,d,m,e,n,y]=parts;
+ const [,d,m,startYear,e,n,y]=parts;
  const a=months.indexOf(m||n),b=months.indexOf(n);
- if(a<0||b<0)return null;
+ if(a<0||b<0||(startYear&&+startYear!==+y-(a>b?1:0)))return null;
  const first=new Date(Date.UTC(+y-(a>b?1:0),a,+d)),last=new Date(Date.UTC(+y,b,+e));
  if(first.getUTCDate()!==+d||last.getUTCDate()!==+e||last<first||last-first>100*86400000)return null;
  return [first,last].map(t=>t.toISOString().slice(0,10));
