@@ -76,7 +76,7 @@ test('Collecte planifiée et catalogue exposé dans la publication PWA',()=>{
 });
 
 import {promoDates,importPromoPdf} from '../src/import/promo-pdf.js';
-import {catalogStatus,searchCatalog} from '../src/ui/promo-library.js';
+import {catalogStatus,searchCatalog,defaultCatalog} from '../src/ui/promo-library.js';
 test('Dates des catalogues, fin inclusive et passage de décembre à janvier',()=>{
  assert.deepEqual(promoDates('Du mardi 22 au jeudi 31 décembre 2026'),['2026-12-22','2026-12-31']);
  assert.deepEqual(promoDates('DU MARDI 29 DÉCEMBRE 2026 AU LUNDI 11 JANVIER 2027(a)'),['2026-12-29','2027-01-11']);
@@ -92,4 +92,17 @@ test('Recherche dans les encarts et les pages sans découpage',()=>{
 });
 test('Bloque les fichiers vides ou trop volumineux avant lecture',async()=>{
  for(const size of [0,52428801])await assert.rejects(importPromoPdf({size}),/Choisis un PDF/);
+});
+test('La semaine en cours reste prioritaire sur le Blanc et les imports futurs',()=>{
+ const s52={id:'a',title:'Netto-S52',starts:'2026-12-22',ends:'2026-12-31'};
+ const next={id:'b',title:'Netto-S53-S01',starts:'2026-12-29',ends:'2027-01-11'};
+ const white={...next,id:'c',title:'Netto-S52-Blanc'};
+ for(const list of [[white,next,s52],[s52,next,white]]){
+  assert.equal(defaultCatalog(list,'2026-12-28'),s52);
+  assert.equal(defaultCatalog(list,'2026-12-29'),next);
+  assert.equal(defaultCatalog(list,'2027-01-11'),next);
+  assert.equal(defaultCatalog(list,'2027-01-12'),undefined);
+ }
+ assert.equal(defaultCatalog([white],'2027-01-04'),white);
+ assert.equal(defaultCatalog([{},next],'2026-12-23'),undefined);
 });

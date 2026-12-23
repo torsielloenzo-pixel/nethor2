@@ -8,6 +8,13 @@ export function catalogStatus(c,today=dateInParis()){
  if(!c.starts||!c.ends)return 'Dates non détectées';
  return c.ends<today?'Terminé':c.starts>today?'À venir':'En cours';
 }
+// Les dates de validité priment sur le numéro de semaine et la date d’import.
+export function defaultCatalog(catalogs,today=dateInParis()){
+ const weekly=c=>Number(/^(?:netto )?s ?\d{1,2}(?: s ?\d{1,2})*$/.test(normalizePromo(c.title)));
+ return catalogs.filter(c=>catalogStatus(c,today)==='En cours')
+  .sort((a,b)=>weekly(b)-weekly(a)||b.starts.localeCompare(a.starts)||
+    (b.created_at||'').localeCompare(a.created_at||'')||a.id.localeCompare(b.id))[0];
+}
 export function searchCatalog(pages,q){
  const tokens=normalizePromo(q).split(' ').filter(Boolean);
  const matches=s=>tokens.every(t=>normalizePromo(s).includes(t));
@@ -24,7 +31,7 @@ function preview(p,i,rect){
 }
 const button=(action,label,extra='')=>`<button type="button" data-promo="${action}" ${extra}>${label}</button>`;
 export function createPromoLibrary(client,isAdmin){
- let catalogs=[],selected='',q='',mode='offers',loading=false,importing=false,message='',error='',observer,disposed=false,request=0;
+ let selectionDay='',catalogs=[],selected='',q='',mode='offers',loading=false,importing=false,message='',error='',observer,disposed=false,request=0;
  const cache=new Map();
  const current=()=>catalogs.find(c=>c.id===selected);
  function root(){return document.querySelector('#np-library');}
@@ -74,15 +81,16 @@ export function createPromoLibrary(client,isAdmin){
  }
  function markup(){
   const c=current();
+  const picker=catalogs.length&&(!c||catalogs.length>1)?'<select aria-label="Choisir le catalogue" id="np-select">'+(c?'':'<option selected disabled value="">Choisir un catalogue</option>')+catalogs.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===selected?'selected':'')+'>'+esc(a.title)+' · '+esc(range(a.starts,a.ends))+' · '+catalogStatus(a)+'</option>').join('')+'</select>':'';
   const controls=`<div class="np-tools"><strong>Catalogues</strong>${isAdmin?'<label class="np-upload">Importer un PDF<input type="file" id="np-file" accept=".pdf,application/pdf" '+(importing?'disabled':'')+'></label>':''}${button('reload','↻','aria-label="Actualiser les catalogues" '+(loading||importing?'disabled':''))}</div>`;
   return controls+`<div class="np-feedback" role="status">${esc(error||message||(loading?'Chargement…':''))}</div>`+
    (c?`<section class="np-cover">${button('open',preview(c.pages[0],0),'data-num="0" aria-label="Ouvrir la couverture"')}
    <div><small>${catalogStatus(c)}</small><h2>${esc(c.title)}</h2><b>${esc(range(c.starts,c.ends))}</b><span>${c.pages.length} pages · ${c.pages.reduce((n,p)=>n+p.offers.length,0)} encarts</span></div></section>
-   ${catalogs.length>1?'<select aria-label="Choisir le catalogue" id="np-select">'+catalogs.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===selected?'selected':'')+'>'+esc(a.title)+' · '+esc(range(a.starts,a.ends))+' · '+catalogStatus(a)+'</option>').join('')+'</select>':''}
+   ${picker}
    <input id="np-search" aria-label="Rechercher dans le catalogue" type="search" placeholder="Produit, marque ou page…" value="${esc(q)}">
    <p>Les conditions et dates propres à chaque offre figurent sur la page originale.</p>
    <div id="np-results">${results(c)}</div><dialog class="np-dialog"></dialog>`:
-    loading||error?'':'<p>Aucun catalogue importé.</p>');
+    loading||error?'':catalogs.length?'<p>Aucun catalogue en cours aujourd’hui.</p>'+picker:'<p>Aucun catalogue importé.</p>');
  }
  function paint(){
   if(!root()||disposed)return;
@@ -103,15 +111,20 @@ export function createPromoLibrary(client,isAdmin){
   if(!dialog.open)dialog.showModal();
   images();
  }
- async function load(preferred=''){
+ function resetSelection(){
+  selectionDay=dateInParis();
+  selected=defaultCatalog(catalogs,selectionDay)?.id||'';
+  q='';mode='offers';
+ }
+ async function load(){
   const seq=++request;
-  loading=true;error='';paint();
+  resetSelection();loading=true;error='';paint();
   try{
    const {data,error:err}=await client.from('n2_promo_catalogs').select('id,title,starts,ends,created_at,pages').order('created_at',{ascending:false}).limit(30);
    if(err||!Array.isArray(data))throw Error();
    if(seq!==request||disposed)return;
    catalogs=data.filter(c=>c.pages?.length);
-   selected=catalogs.find(c=>c.id===preferred)?.id||current()?.id||catalogs.find(c=>catalogStatus(c)==='En cours')?.id||catalogs[0]?.id||'';
+   resetSelection();
   }catch{error='Chargement impossible. Vérifie la connexion et réessaie.';}
   finally{if(seq===request){loading=false;paint();}}
  }
@@ -140,7 +153,7 @@ export function createPromoLibrary(client,isAdmin){
     if(err&&err.code!=='23505')throw Error();
    }
    q='';mode='offers';message=existing.data?'Ce PDF est déjà importé.':'Catalogue publié · '+files.length+' pages';
-   await load(index.id);
+   await load();
   }catch(err){
    message='';error=/^(Choisis|Ce catalogue|Image de la page)/.test(err.message)?err.message:'Import interrompu. Vérifie le PDF et la connexion, puis relance l’import.';
   }finally{importing=false;paint();}
@@ -165,5 +178,6 @@ export function createPromoLibrary(client,isAdmin){
   images();
  }
  return {html:()=>'<section id="np-library">'+markup()+'</section>',mount,load,
+  refreshDay(){if(!disposed&&!loading&&!importing&&selectionDay!==dateInParis())void load();},
   dispose(){disposed=true;observer?.disconnect();cache.clear();}};
 }

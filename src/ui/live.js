@@ -1804,6 +1804,7 @@ async function refreshPublishedWeekQuietly(){
 }
 setInterval(()=>{
  if(!state.user||document.visibilityState!=='visible')return;
+ if(state.page==='promo')promoLibrary?.refreshDay();
  if(state.page==='space'&&mySpace.today!==dateInParis())refreshSpace();
  void refreshPublishedWeekQuietly();
  if(Date.now()-state.planningNotifications.checkedAt>45000)void loadPlanningNotifications();
@@ -1817,6 +1818,7 @@ setInterval(()=>{
 },60000);
 
 async function verifyResume(){
+  if(state.page==='promo')promoLibrary?.refreshDay();
   if(!state.user||Date.now()-state.lastCheck<30000)return;
   state.lastCheck=Date.now();
   try{
