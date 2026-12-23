@@ -57,3 +57,11 @@ test('métadonnées de la PWA : marque intégralement en majuscules',()=>{
  assert.equal(manifest.description.startsWith('NETHOR'),true);
  assert.match(read('index.html'),/<title>NETHOR · Connexion<\/title>/);
 });
+
+test('Le décor de connexion est distribué avec les ressources de la PWA',()=>{
+ const asset='assets/le-thor.svg';
+ assert.match(read(asset),/<svg /);
+ assert.ok(read('live.css').includes(asset));
+ assert.ok(read('sw.js').includes("'./"+asset+"'"));
+ assert.match(read('.github/workflows/preview-pages.yml'),/cp [^\n]*assets\/le-thor\.svg [^\n]*_site\/assets\//);
+});
