@@ -223,7 +223,7 @@ const isStaffDesktop=()=>isStaffDesktopLayout(state.profile?.role,smallScreen())
 
 function showMessage(text,kind='error'){
   const block=ROOT.querySelector('#authMessage');
-  if(block){block.textContent=text;block.className=kind==='error'?'form-error':'live-message';block.hidden=false;}
+  if(block){block.textContent=text;block.dataset.kind=kind;block.hidden=false;}
 }
 function renderLogin(message=''){
   // La fenêtre est montée dans body : elle doit être retirée à toute déconnexion,
@@ -232,7 +232,65 @@ function renderLogin(message=''){
   recoveryPrompt.step='closed';
   ROOT.classList.remove('menu-open','staff-desktop-layout','personal-home-active','mobile-planning-active','mobile-sync-active','mobile-content-scroll');
   document.title='NETHOR · Connexion';
-  ROOT.innerHTML='<div class="login-page"><section class="login-brandpanel"><div class="login-brand"><img class="nethor-login-logo" src="./assets/icon.svg" width="50" height="50" alt=""><span>NETHOR<small>PLANNING · LE THOR</small></span></div><div><h1>Le planning, plus clair. L’équipe, mieux organisée.</h1><p>Votre espace de travail sécurisé pour consulter les horaires, contrôler les anomalies et gérer les importations autorisées.</p></div><footer>Application interne — accès réservé aux comptes habilités</footer></section><div class="login-main"><form class="login-card" id="loginForm" autocomplete="on"><div class="eyebrow">ESPACE PROFESSIONNEL</div><h2>Connexion</h2><p>Connectez-vous avec votre adresse e-mail ou votre identifiant NETHOR habituel.</p><label for="loginEmail">Identifiant ou adresse e-mail</label><input type="text" id="loginEmail" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Identifiant ou adresse e-mail"><label for="loginPassword">Mot de passe</label><input type="password" id="loginPassword" required autocomplete="current-password"><div id="authMessage" class="form-error" role="alert" '+(message?'':'hidden')+'>'+escapeHtml(message)+'</div><button type="submit" class="btn primary" id="loginSubmit">Se connecter</button><button type="button" class="n2sec-forgot" data-action="forgot-password">Mot de passe oublié ?</button><div class="form-note">Aucun nouveau compte n’est créé ici. La désactivation et les autorisations sont vérifiées côté serveur.</div></form></div></div>';
+  const icon=paths=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const person=icon('<circle cx="12" cy="8" r="4"/><path d="M4.5 21v-1a7.5 6 0 0 1 15 0v1"/>');
+  const lock=icon('<rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>');
+  const eye=icon('<path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="access-slash" d="M3 3l18 18"/>');
+  const arrow=icon('<path d="M4 12h16m-7 -7 7 7 -7 7"/>');
+  ROOT.innerHTML=`<div class="access-page"><div class="access-panel">
+   <div class="access-art"><div class="access-brand"><img class="nethor-login-logo" src="./assets/icon.svg" width="50" height="50" alt=""><div>NETHOR<small>Netto Le Thor</small></div></div></div>
+   <div class="access-content"><form id="loginForm" autocomplete="on">
+    <h1>Connexion</h1>
+    <p class="access-intro">Connecte-toi à ton espace NETHOR.</p>
+    <label for="loginEmail">Identifiant ou e-mail</label>
+    <div class="access-field">${person}<input type="text" name="username" id="loginEmail" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" enterkeyhint="next" placeholder="Ton identifiant ou ton e-mail"></div>
+    <div class="access-password">
+     <label for="loginPassword">Mot de passe</label>
+     <div class="access-field">${lock}<input type="password" name="password" id="loginPassword" required autocomplete="current-password" enterkeyhint="go" placeholder="Ton mot de passe">
+      <button type="button" class="access-eye" aria-controls="loginPassword" aria-label="Afficher le mot de passe">${eye}</button>
+     </div>
+     <small id="accessCaps" hidden>Verr. Maj. activé</small>
+     <button type="button" class="access-link" data-action="forgot-password">Mot de passe oublié ?</button>
+    </div>
+    <div id="authMessage" role="alert" ${message?'':'hidden'}>${escapeHtml(message)}</div>
+    <button type="submit" id="loginSubmit"><span>Se connecter</span>${arrow}</button>
+    <button type="button" class="access-link access-back" hidden>Retour à la connexion</button>
+   </form></div>
+  </div></div>`;
+  const form=ROOT.querySelector('#loginForm'),password=form.querySelector('#loginPassword');
+  if(!client){
+    form.querySelectorAll('input,label,.access-field,.access-password').forEach(el=>{el.hidden=true;el.disabled=true;});
+    form.querySelector('.access-intro').hidden=true;
+    form.querySelector('#loginSubmit span').textContent='Réessayer';
+    return;
+  }
+  const eyeButton=form.querySelector('.access-eye'),caps=form.querySelector('#accessCaps');
+  function reveal(visible){
+    password.type=visible?'text':'password';
+    eyeButton.classList.toggle('revealed',visible);
+    eyeButton.setAttribute('aria-label',(visible?'Masquer':'Afficher')+' le mot de passe');
+  }
+  eyeButton.onclick=()=>reveal(password.type==='password');
+  password.onkeyup=password.onkeydown=e=>{caps.hidden=!e.getModifierState?.('CapsLock');};
+  password.onblur=()=>{caps.hidden=true;};
+  form.oninput=()=>{form.querySelector('#authMessage').hidden=true;};
+  function switchMode(recovery){
+    if(form.getAttribute('aria-busy')==='true')return;
+    reveal(false);
+    password.value='';
+    password.disabled=recovery;
+    form.querySelector('.access-password').hidden=recovery;
+    form.querySelector('.access-back').hidden=!recovery;
+    form.querySelector('#authMessage').hidden=true;
+    form.querySelector('h1').textContent=recovery?'Mot de passe oublié ?':'Connexion';
+    form.querySelector('.access-intro').textContent=recovery?'Saisis ton identifiant ou ton e-mail pour recevoir un lien sur ton adresse de récupération.':'Connecte-toi à ton espace NETHOR.';
+    form.querySelector('#loginSubmit span').textContent=recovery?'Envoyer le lien':'Se connecter';
+    const id=form.querySelector('#loginEmail');
+    id.enterKeyHint=recovery?'send':'next';
+    (recovery||!id.value?id:password).focus();
+  }
+  form.querySelector('[data-action="forgot-password"]').onclick=()=>switchMode(true);
+  form.querySelector('.access-back').onclick=()=>switchMode(false);
 }
 function fillDrawerAccount(drawer){
     const account=drawer.querySelector('.drawer-account');
@@ -1886,22 +1944,47 @@ ROOT.addEventListener('submit',async event=>{
   }
   if(event.target.id!=='loginForm')return;
   event.preventDefault();
-  const identifier=ROOT.querySelector('#loginEmail')?.value||'';
-  const password=ROOT.querySelector('#loginPassword')?.value||'';
-  const submit=ROOT.querySelector('#loginSubmit');
-  if(submit){submit.disabled=true;submit.textContent='Connexion…';}
+  const form=event.target;
+  if(form.getAttribute('aria-busy')==='true')return;
+  if(!client){location.reload();return;}
+  const username=form.querySelector('#loginEmail'),secret=form.querySelector('#loginPassword');
+  const recovery=secret.disabled;
+  const submit=form.querySelector('#loginSubmit span'),buttonText=submit.textContent;
+  const identifier=username.value.trim(),password=secret.value;
+  form.querySelector('#authMessage').hidden=true;
+  if(!identifier){showMessage('Saisis ton identifiant ou ton e-mail.');username.focus();return;}
+  if(!navigator.onLine){showMessage('Tu es hors ligne. Vérifie ta connexion internet.');return;}
+  form.setAttribute('aria-busy','true');
+  form.querySelectorAll('button').forEach(button=>{button.disabled=true;});
+  username.readOnly=secret.readOnly=true;
+  submit.textContent=recovery?'Envoi…':'Connexion…';
   try{
-    const email=resolveLoginEmail(identifier);
+    if(recovery){await requestRecoveryEmail(identifier,true);return;}
+    let email;
+    try{email=resolveLoginEmail(identifier);}catch(err){showMessage(err.message);username.focus();return;}
     const {data:authData,error}=await client.auth.signInWithPassword({email,password});
-    if(error)throw Error('Identifiants incorrects ou accès indisponible.');
+    if(error){
+      if(error.status===429)showMessage('Trop de tentatives. Patiente avant de réessayer.');
+      else if(error.status===0||error.status>=500)showMessage('Connexion au service impossible. Réessaie dans un instant.');
+      else {showMessage('Vérifie ton identifiant et ton mot de passe.');secret.select();}
+      return;
+    }
     const gate=await checkSession();
     if(!gate){
       await signOutNethorSession(client,authData?.user?.id);
-      throw Error('Votre compte ne dispose pas d’un accès actif au planning.');
+      showMessage('Ce compte ne dispose pas d’un accès actif au planning.');
+      return;
     }
     clearRecoveryDismissed(gate.gate.user.id);
     await startAuthorized(gate);
-  }catch(err){showMessage(String(err.message||err));if(submit){submit.disabled=false;submit.textContent='Se connecter';}}
+  }catch{showMessage('Connexion indisponible. Vérifie ton réseau puis réessaie.');}
+  finally{
+    form.removeAttribute('aria-busy');
+    form.querySelectorAll('button').forEach(button=>{button.disabled=false;});
+    username.readOnly=secret.readOnly=false;
+    submit.textContent=buttonText;
+  }
+
 });
 ROOT.addEventListener('click',async event=>{
  const editCell=event.target.closest('[data-planning-edit-person][data-planning-edit-day]');
@@ -2209,7 +2292,7 @@ ROOT.addEventListener('click',async event=>{
     if(help){help.hidden=false;help.textContent='L’installateur NethorSync-Setup.exe (version corrigée 2.1.11) est téléchargé depuis GitHub Releases. Ouvre-le sur ce PC Windows puis sélectionne le dossier de tes plannings.';}
     return;
   }
-  if(action==='forgot-password')await requestRecoveryEmail(ROOT.querySelector('#loginEmail')?.value,true);
+
   else if(action==='request-password-email'){
     if(!state.accountSecurity.configured){accountNotice('Associe d’abord une adresse e-mail de récupération.','error');return;}
     const {data,error}=await client.auth.getUser();
@@ -2439,6 +2522,6 @@ async function boot(){
     client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'nethor2-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     const access=await checkSession();
     if(access)await startAuthorized(access);else renderLogin();
-  }catch(err){renderLogin('Connexion indisponible : '+String(err.message||err));}
+  }catch(err){renderLogin('Service indisponible. Vérifie ta connexion puis réessaie.');}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>void boot(),{once:true});else void boot();
