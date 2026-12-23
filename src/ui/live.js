@@ -225,7 +225,33 @@ function showMessage(text,kind='error'){
   const block=ROOT.querySelector('#authMessage');
   if(block){block.textContent=text;block.dataset.kind=kind;block.hidden=false;}
 }
+let releaseLoginViewport;
+function bindLoginViewport(page){
+  const viewport=window.visualViewport;
+  if(!viewport)return;
+  // Sur iOS, le clavier peut décaler la zone visible sans redimensionner la page.
+  let frame=0;
+  function fit(){
+    frame=0;
+    if(!page.isConnected||viewport.scale!==1)return;
+    page.style.setProperty('--visible-height',Math.floor(viewport.height)+'px');
+    page.style.setProperty('--visible-top',Math.max(0,viewport.offsetTop)+'px');
+  }
+  function queueFit(){if(!frame)frame=requestAnimationFrame(fit);}
+  fit();
+  viewport.addEventListener('resize',queueFit);
+  viewport.addEventListener('scroll',queueFit);
+  window.addEventListener('pageshow',queueFit);
+  releaseLoginViewport=()=>{
+    cancelAnimationFrame(frame);
+    viewport.removeEventListener('resize',queueFit);
+    viewport.removeEventListener('scroll',queueFit);
+    window.removeEventListener('pageshow',queueFit);
+    releaseLoginViewport=null;
+  };
+}
 function renderLogin(message=''){
+  releaseLoginViewport?.();
   // La fenêtre est montée dans body : elle doit être retirée à toute déconnexion,
   // perte de session ou retour sur l'écran de connexion.
   document.getElementById('firstLoginRecoveryPrompt')?.remove();
@@ -238,7 +264,7 @@ function renderLogin(message=''){
   const eye=icon('<path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="access-slash" d="M3 3l18 18"/>');
   const arrow=icon('<path d="M4 12h16m-7 -7 7 7 -7 7"/>');
   ROOT.innerHTML=`<div class="access-page"><div class="access-panel">
-   <div class="access-art"><div class="access-brand"><img class="nethor-login-logo" src="./assets/icon.svg" width="50" height="50" alt=""><div>NETHOR<small>Netto Le Thor</small></div></div></div>
+   <div class="access-art"><div class="access-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="access-brand"><img class="nethor-login-logo" src="./assets/icon.svg" width="50" height="50" alt=""><div>NETHOR<small>Netto Le Thor</small></div></div></div>
    <div class="access-content"><form id="loginForm" autocomplete="on">
     <h1>Connexion</h1>
     <p class="access-intro">Connecte-toi à ton espace NETHOR.</p>
@@ -257,6 +283,7 @@ function renderLogin(message=''){
     <button type="button" class="access-link access-back" hidden>Retour à la connexion</button>
    </form></div>
   </div></div>`;
+  bindLoginViewport(ROOT.querySelector('.access-page'));
   const form=ROOT.querySelector('#loginForm'),password=form.querySelector('#loginPassword');
   if(!client){
     form.querySelectorAll('input,label,.access-field,.access-password').forEach(el=>{el.hidden=true;el.disabled=true;});
@@ -270,6 +297,9 @@ function renderLogin(message=''){
     eyeButton.classList.toggle('revealed',visible);
     eyeButton.setAttribute('aria-label',(visible?'Masquer':'Afficher')+' le mot de passe');
   }
+  form.addEventListener('pointerdown',event=>{
+    if(event.target.closest('button')&&form.contains(document.activeElement)&&document.activeElement.matches('input'))event.preventDefault();
+  });
   eyeButton.onclick=()=>reveal(password.type==='password');
   password.onkeyup=password.onkeydown=e=>{caps.hidden=!e.getModifierState?.('CapsLock');};
   password.onblur=()=>{caps.hidden=true;};
@@ -300,6 +330,7 @@ function fillDrawerAccount(drawer){
     account.querySelector('.drawer-initials').textContent=name.split(/\s+/).slice(0,2).map(part=>Array.from(part)[0]).join('').toUpperCase()||'N';
 }
 function renderShell(){
+  releaseLoginViewport?.();
   ROOT.classList.toggle('staff-desktop-layout',isStaffDesktop());
   ROOT.innerHTML='<div class="app"><button id="sidebarBackdrop" type="button" class="mobile-drawer-backdrop" aria-label="Fermer le menu"></button><aside class="sidebar live-sidebar" id="sidebar"><div class="brand"><img class="nethor-sidebar-logo" src="./assets/icon.svg" width="43" height="43" alt=""><span class="nethor-sidebar-labels"><span class="nethor-sidebar-desktop"><strong>NETHOR</strong><small>Planning</small></span><span class="nethor-sidebar-mobile"><strong>NETHOR</strong><small>Netto Le Thor</small></span></span><button type="button" class="drawer-close" aria-label="Fermer la navigation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p class="nav-caption">VOTRE ESPACE</p><nav aria-label="Navigation">'+Object.entries(TITLES).filter(([key])=>canNavigate(key,state.profile,true)||(key==='promo'&&state.profile?.role==='admin')).map(([key,name])=>'<button type="button" class="nav-item" data-page="'+key+'" data-nav="'+key+'"'+(canNavigate(key,state.profile,smallScreen())?'':' hidden style="display:none"')+'>'+navIcon(smallScreen()&&key==='anomalies'?'sync':key)+(smallScreen()&&key==='anomalies'?'NethorSync':name)+'</button>').join('')+'</nav><div class="side-bottom"><div class="drawer-account"><span class="drawer-initials" aria-hidden="true"></span><div><strong></strong><small></small></div></div><div class="side-info"><span class="status-dot"></span> Connecté à NETHOR<small>Accès contrôlé par Supabase</small></div><button type="button" class="nav-item drawer-signout" data-action="logout">'+navIcon('logout')+'Déconnexion</button></div></aside><div class="workspace live-workspace"><header class="topbar"><div class="top-left"><button type="button" class="desktop-rail-toggle" aria-label="Masquer le menu latéral" aria-expanded="true" aria-controls="sidebar" title="Masquer le menu latéral"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button><button type="button" class="mobile-brand" id="mobileMenu" aria-label="Ouvrir la navigation" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h13M3 18h18"/></svg></button><img class="nethor-header-logo" src="./assets/icon.svg" width="32" height="32" alt=""><div class="nethor-header-titles"><div class="nethor-desktop-titles"><span class="breadcrumb"><strong class="nethor-desktop-name">NETHOR</strong><span class="sep">/</span><span id="breadPage">Accueil</span></span></div><div class="nethor-mobile-titles"><strong>NETHOR</strong><span id="mobileCurrentPage">Accueil</span></div></div></div><button type="button" class="n2notif-button" id="planningNotificationButton" data-action="notifications-toggle" aria-label="Notifications de planning" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="n2notif-badge" id="planningNotificationBadge" hidden></span></button><div class="top-actions"><span class="live-tag" id="connectionStatus" data-online="true">● EN LIGNE</span><span class="live-account" id="liveName"></span><button type="button" class="logout-btn" data-action="logout">Déconnexion</button></div></header><section class="n2notif-panel" id="planningNotificationPanel" hidden aria-label="Notifications de planning"></section><section class="n2ph-panel" id="personalPlanningHistoryPanel" hidden aria-label="Historique personnel du planning"></section><main id="screen" tabindex="-1" aria-live="polite"></main><footer class="live-bottom"><span>NETHOR 2 · Application officielle</span><span>Comptes et planning reliés à Supabase</span></footer></div></div><nav class="live-navigator '+(canViewTeam(state.profile)?'nav-count-5':'nav-count-4')+'" aria-label="Navigation rapide"><button type="button" data-page="home">'+navIcon('home')+'<span class="nav-label">Accueil</span></button><button type="button" data-page="planning">'+navIcon('planning')+'<span class="nav-label">Planning</span></button><button type="button" data-page="space">'+navIcon('space')+'<span class="nav-label">Mon espace</span></button>'+(canViewTeam(state.profile)?'<button type="button" data-page="team">'+navIcon('team')+'<span class="nav-label">Équipe</span></button>':'')+'<button type="button" data-page="promo">'+navIcon('promo')+'<span class="nav-label">Promotions</span></button></nav>';
   fillDrawerAccount(ROOT.querySelector('#sidebar'));
@@ -1487,7 +1518,7 @@ async function requestRecoveryEmail(identifier,fromLogin=false){
  try{
   // Lien Auth généré côté serveur et envoyé par Resend, jamais par le navigateur.
   await invokeAccountFunction('password-recovery-email',{action:'request',identifier:text});
-  if(fromLogin)showMessage(RESET_REQUEST_MESSAGE,'info');
+  if(fromLogin){ROOT.querySelector('#loginEmail')?.blur();showMessage(RESET_REQUEST_MESSAGE,'info');}
   else{state.accountSecurity.lastRequestAt=Date.now();accountNotice(RESET_REQUEST_MESSAGE,'success');}
  }catch(_){
   if(fromLogin)showMessage('Service momentanément indisponible. Réessaie plus tard.');

@@ -2,11 +2,11 @@
 @media(max-width:760px){.login-page{display:block;background:#f6f8fc}.login-brandpanel{min-height:205px;padding:25px}.login-brandpanel h1{font-size:26px;line-height:1.3;letter-spacing:-.6px;margin:22px 0 8px}.login-brandpanel p{display:none}.login-brandpanel footer{display:none}.login-main{padding:30px 19px}.login-card{background:#fff;border:1px solid #edf0f7;border-radius:16px;padding:24px}.login-card h2{font-size:23px}.live-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.live-summary .live-stat:last-child{grid-column:span 2}.live-stat{padding:15px}.live-stat strong{font-size:25px}.live-workspace{padding-bottom:75px}.live-account{display:none}.live-tag{font-size:9px;padding:6px 8px}.live-bottom{padding:20px 15px 105px;display:block}.live-signout-compact{display:block}.live-week-wrapper{padding:0 14px 14px}.live-paging strong{min-width:112px}.live-day-grid{padding:0 14px 16px}.live-day-nav{padding:0 14px 14px}.live-person{padding:13px 15px}.live-import-drop{margin:9px 15px 15px}.live-publish{margin:0 15px 15px}.live-navigator{display:flex;position:fixed;bottom:0;left:0;right:0;padding:9px 5px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e4eaf3;justify-content:space-around;z-index:12;box-shadow:0 -8px 28px #20324b0b}.live-navigator button{border:0;background:transparent;color:#8292aa;font-size:10px;display:grid;justify-items:center;gap:4px}.live-navigator button span{font-size:21px}.live-navigator button.active{color:#315fc9}}
 /* Connexion NETHOR */
 .access-page{
- min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px;
+ display:grid;place-items:center;
  color:#112653;background:radial-gradient(ellipse at 10% 12%,#dceaff,transparent 58%),linear-gradient(145deg,#f6f9ff,#e9f0fc);
 }
-.access-panel{display:grid;grid-template-columns:46% 54%;width:min(100%,1020px);min-height:596px;background:white;border-radius:32px;overflow:hidden;box-shadow:0 28px 80px -24px #18356838,0 1px 5px #1a326909}
-.access-art{background:#133882 url('./assets/le-thor.svg') center bottom/100% auto no-repeat;padding:clamp(28px,3.8vw,52px);color:white}
+.access-panel{display:grid;grid-template-columns:46% 54%;width:min(100%,1020px);background:white;border-radius:32px;overflow:hidden;box-shadow:0 28px 80px -24px #18356838,0 1px 5px #1a326909}
+.access-art{padding:clamp(28px,3.8vw,52px);color:white}
 .access-brand{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:800;line-height:1;letter-spacing:1.6px}
 .access-brand small{display:block;color:#e3efff;font-size:14px;font-weight:500;letter-spacing:.2px;margin-top:6px}
 .access-brand img{border-radius:24%;box-shadow:0 4px 14px #07286030,0 0 0 1px #ffffff38}
@@ -38,43 +38,115 @@
 #accessCaps{display:block;color:#91430d;margin-top:7px}
 #authMessage{font-size:14px;line-height:1.45;border-radius:12px;background:#fff0ee;color:#a02921;padding:12px 14px;margin-top:10px}
 #authMessage[data-kind=info]{background:#e8f3ff;color:#154283}
-@media(max-width:760px){
- .access-page{display:block;padding:0;background:#fff}
- .access-panel{display:block;min-height:0;border-radius:0;box-shadow:none}
- .access-art{height:calc(clamp(218px,34svh,320px) + env(safe-area-inset-top));padding:calc(26px + env(safe-area-inset-top)) 7vw 0;background-image:linear-gradient(#0d3287ec,transparent 42%),url('./assets/le-thor.svg');background-size:cover,cover;background-position:center,center 68%}
- .access-brand{gap:11px;font-size:22px}
+/* Le fond reste fixe. Seul le formulaire peut déborder en cas de très gros texte. */
+html:has(#loginForm),body:has(#loginForm){overflow:hidden;overscroll-behavior:none;height:100%}
+.access-page{
+ position:fixed;inset:var(--visible-top,0px) 0 auto;height:100dvh;height:var(--visible-height,100dvh);
+ min-height:0;overflow:hidden;padding:0;container:auth / size;
+}
+.access-panel{height:min(610px,94cqh);min-height:0;grid-template-rows:minmax(0,1fr);width:min(1020px,94%)}
+.access-art{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;
+ background:radial-gradient(ellipse at 102% 85%,#58a7ff 0%,transparent 55%),linear-gradient(145deg,#0b2150,#1146aa 55%,#1764dc);
+}
+.access-art::before,.access-art::after{
+ content:"";position:absolute;pointer-events:none;z-index:-1;
+ width:145%;aspect-ratio:1;border-radius:50%;border:1px solid #ffffff21;
+}
+.access-art::before{left:12%;top:-53%;background:linear-gradient(140deg,transparent 45%,#88ccff38)}
+.access-art::after{right:13%;top:48%;background:linear-gradient(145deg,#0b256990,#1253c000)}
+.access-tiles{
+ position:absolute;z-index:-1;width:69%;aspect-ratio:1;right:9%;bottom:16%;
+ display:grid;grid-template-columns:1fr 1fr;gap:11%;transform:rotate(-12deg);pointer-events:none;
+}
+.access-tiles i{
+ border-radius:25%;background:linear-gradient(145deg,#d9efffaa,#72b5ff24);
+ box-shadow:inset 1px 1px 1px #fff8,inset -1px -1px 1px #fff2,0 16px 35px -10px #09296342;
+}
+.access-tiles i:nth-child(2){background:linear-gradient(150deg,#8dccff8a,#3f8df84d);animation-delay:-3s}
+.access-tiles i:nth-child(3){background:linear-gradient(130deg,#6cbaff87,#4497f435);animation-delay:-5s}
+.access-tiles i:last-child{background:linear-gradient(140deg,#ffffffda,#b6dcff77);animation-delay:-2s}
+@media(prefers-reduced-motion:no-preference){
+ .access-tiles i{animation:access-drift 8s ease-in-out infinite}
+ @keyframes access-drift{50%{transform:translateY(-5%)}}
+}
+.access-content{min-height:0;overflow-y:auto;overscroll-behavior:none;scroll-padding:12px;padding-block:20px}
+#loginForm .access-field input:focus-visible{outline:none!important}
+#loginForm input{scroll-margin-block:14px}
+@container auth (max-width:760px){
+ .access-panel{width:100%;height:100%;border-radius:0;box-shadow:none;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+ .access-art{align-items:center;padding:env(safe-area-inset-top) 7% 26px}
+ .access-brand{gap:11px;font-size:23px}
  .access-brand small{font-size:13px;margin-top:5px}
  .access-brand img{width:44px;height:44px}
- .access-content{position:relative;background:#fff;border-radius:30px 30px 0 0;margin-top:-28px;padding:clamp(26px,4.7svh,42px) max(6.7vw,env(safe-area-inset-left),env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom))}
+ .access-art::before{width:105%;top:auto;bottom:22%;left:20%}
+ .access-art::after{width:104%;top:61%;right:22%}
+ .access-tiles{width:min(47%,34cqh);right:-5%;bottom:auto;top:46%;transform:translateY(-50%) rotate(-12deg)}
+ .access-content{position:relative;background:#fff;border-radius:30px 30px 0 0;margin-top:-28px;max-height:100cqh;
+ padding:clamp(24px,4.7cqh,42px) max(6.7vw,env(safe-area-inset-left),env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom))}
  #loginForm h1{font-size:32px}
  #loginForm .access-intro{font-size:15px;margin:7px 0 26px}
  .access-password{margin-top:18px}
  #loginForm #loginSubmit{margin-top:14px}
+ .access-panel{grid-template-rows:minmax(0, min(34cqh,320px)) minmax(min-content,1fr)}
+ .access-content{align-content:start}
+ #loginForm{margin-block:0}
 }
-@media(max-height:700px) and (max-width:760px){
- .access-art{height:calc(clamp(172px,29svh,204px) + env(safe-area-inset-top));padding-top:calc(16px + env(safe-area-inset-top));background-position:center,center 58%}
- .access-content{padding-top:22px;border-radius:24px 24px 0 0;margin-top:-18px}
+@container auth (max-height:700px){
+ .access-content{padding-block:20px max(14px,env(safe-area-inset-bottom))}
  #loginForm .access-intro{margin-bottom:18px}
  .access-field,#loginForm #loginSubmit{height:50px;min-height:50px}
  #loginForm #loginSubmit{margin-top:6px}
+ .access-password{margin-top:15px}
 }
-@media(max-height:480px) and (orientation:landscape){
- .access-page{padding:0}
- .access-panel{display:grid;grid-template-columns:35% 65%;min-height:100dvh;border-radius:0}
- .access-art{height:auto;background-position:center bottom;padding:24px 12px 0 max(16px,env(safe-area-inset-left))}
- .access-brand{font-size:17px;gap:8px}
- .access-brand img{width:36px;height:36px}
- .access-content{margin:0;padding:16px max(24px,env(safe-area-inset-right));border-radius:0}
- #loginForm h1{font-size:24px;margin-bottom:14px}
- #loginForm .access-intro{margin:0 0 12px;font-size:14px}
+@container auth (max-height:700px) and (max-width:760px){
+ .access-panel{grid-template-rows:minmax(0,1fr) auto}
+ .access-content{margin-top:-18px;border-radius:22px 22px 0 0;max-height:calc(100cqh - 70px - env(safe-area-inset-top))}
+ .access-art{padding-bottom:18px}
+ .access-brand img{width:38px;height:38px}
+ .access-brand{font-size:20px;gap:9px}
+}
+@container auth (max-height:560px){
+ .access-panel{width:100%;height:100%;grid-template-columns:100%;grid-template-rows:minmax(0,1fr);border-radius:0}
+ .access-art{display:none}
+ .access-content{align-content:center;align-content:safe center;margin:0;max-height:none;border-radius:0;
+ padding:max(12px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right),env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
+ #loginForm{margin:auto}
+ #loginForm h1{font-size:25px;margin-bottom:16px}
  #loginForm:has(.access-password:not([hidden])) .access-intro{display:none}
- #loginForm #loginSubmit,.access-field{min-height:44px;height:44px}
+ #loginForm .access-intro{font-size:14px;margin:0 0 14px}
+ #loginForm #loginSubmit,.access-field{min-height:44px;height:46px}
  #loginForm #loginSubmit{margin-top:4px}
+ #loginForm label{margin-bottom:6px}
  .access-password{margin-top:12px}
+ #authMessage{padding:7px 10px;margin:0 0 6px;font-size:13px}
 }
-#loginForm .access-field input:focus-visible{outline:none!important}
-@media(max-height:700px) and (max-width:760px) and (orientation:portrait){
- .access-brand small{display:none}
- .access-brand img{width:36px;height:36px}
- .access-art{background-position:center,center 53%}
+@container auth (max-height:395px){
+ #loginForm h1,#loginForm .access-intro{display:none}
+ .access-content{padding-block:8px}
+ #loginForm .access-link{margin-block:0}
+ #loginForm:has(#authMessage:not([hidden])) label,#loginForm:has(#accessCaps:not([hidden])) label{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
 }
+@container auth (max-height:300px){
+ #loginForm label{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+ #loginForm #loginSubmit,.access-field{height:44px}
+ .access-password{margin-top:7px}
+ #loginForm .access-link{min-height:36px;font-size:13px}
+ #authMessage{padding:4px 8px;line-height:1.25}
+}
+@container auth (max-height:265px) and (min-width:520px){
+ #loginForm{max-width:700px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ .access-password{display:contents}
+ #loginForm #loginSubmit{grid-column:2;grid-row:2;margin:0}
+ #loginForm .access-link{grid-column:1;grid-row:2;margin:auto}
+ #authMessage,#accessCaps{grid-column:1/-1;margin:0}
+ .access-content{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+}
+@container auth (max-height:265px) and (min-width:520px){
+ #loginForm:has(.access-back:not([hidden])) #loginSubmit{grid-row:1}
+ #loginForm:has(.access-back:not([hidden])) .access-back{grid-column:1/-1;grid-row:auto}
+ .access-content{padding-block:4px}
+ #loginForm{row-gap:3px}
+ #authMessage{padding-block:2px}
+}
+#loginForm:has(#authMessage[data-kind=info]:not([hidden])) .access-intro{display:none}

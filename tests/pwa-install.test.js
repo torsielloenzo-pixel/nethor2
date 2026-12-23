@@ -58,10 +58,11 @@ test('métadonnées de la PWA : marque intégralement en majuscules',()=>{
  assert.match(read('index.html'),/<title>NETHOR · Connexion<\/title>/);
 });
 
-test('Le décor de connexion est distribué avec les ressources de la PWA',()=>{
- const asset='assets/le-thor.svg';
- assert.match(read(asset),/<svg /);
- assert.ok(read('live.css').includes(asset));
- assert.ok(read('sw.js').includes("'./"+asset+"'"));
- assert.match(read('.github/workflows/preview-pages.yml'),/cp [^\n]*assets\/le-thor\.svg [^\n]*_site\/assets\//);
+test('Connexion fixe et décor autonome, sans dépendance au paysage',()=>{
+ const css=read('live.css'),ui=read('src/ui/live.js');
+ assert.match(ui,/class="access-tiles" aria-hidden="true"/);
+ assert.match(css,/prefers-reduced-motion:no-preference/);
+ assert.match(css,/html:has\(#loginForm\)/);
+ assert.match(ui,/viewport.removeEventListener\('resize',queueFit\)/);
+ assert.doesNotMatch(read('sw.js')+css,/le-thor\.svg/);
 });
