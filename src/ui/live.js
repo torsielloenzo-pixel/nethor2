@@ -388,7 +388,7 @@ async function startAuthorized(access){
   state.mobilePlanning.annual={year:null,weeks:[],loading:false,loaded:false,error:''};
   state.user=access.gate.user;
   state.profile=access.gate.profile;
-  promoLibrary?.dispose();promoLibrary=createPromoLibrary(client,state.profile.role==='admin');
+  promoLibrary?.dispose();promoLibrary=createPromoLibrary(client,state.profile.role==='admin',state.user.id);
   state.settingsPanel='home';state.settingsFeedback='';
   state.networkOnline=navigator.onLine;
   state.planningPreference=readPlanningPreference(state.user.id);
@@ -1919,7 +1919,7 @@ async function verifyResume(){
     if(state.access!=='manage'&&state.page==='import')state.page='planning';
     if(!canNavigate(state.page,state.profile,smallScreen()))state.page='planning';
     if(roleChanged){
-      promoLibrary?.dispose();promoLibrary=createPromoLibrary(client,state.profile.role==='admin');
+      promoLibrary?.dispose();promoLibrary=createPromoLibrary(client,state.profile.role==='admin',state.user.id);
       if(state.page==='promo')void promoLibrary.load();
       closeFirstLoginRecovery();
       renderShell();

@@ -66,7 +66,8 @@ function indexPage(ctx,items){
   let colour=0;
   for(let i=0;i<rgb.length;i+=40)if(Math.min(rgb[i],rgb[i+1],rgb[i+2])<195)colour++;
   if(colour*40<rgb.length*.32)continue;
-  offers.push({name,rect});
+  const detail=clean(words.map(t=>t.str).join(" ")).slice(0,2000);
+  offers.push({name,rect,detail,dates:promoDates(detail)});
  }
  return {text,offers,dates:promoDates(text),width:ctx.canvas.width,height:ctx.canvas.height};
 }
@@ -111,3 +112,4 @@ export async function importPromoPdf(file,progress=()=>{}){
   return {id,title:file.name.replace(/\.pdf$/i,'').trim().slice(0,100)||"Catalogue",starts:dates?.[0]||null,ends:dates?.[1]||null,pages,images};
  }finally{await task.destroy();}
 }
+
